@@ -4,36 +4,64 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2f5bea">
-  <title>Bájalo</title>
+  <title>Bájalo — descargar vídeo y audio</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <main class="pantalla">
-    <section class="tarjeta">
-      <div class="icono" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="56" height="56" fill="none">
+    <header class="cabecera">
+      <div class="marca">
+        <svg viewBox="0 0 48 48" width="40" height="40" fill="none" aria-hidden="true">
           <path d="M24 8v22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
           <path d="M14 21l10 10 10-10" stroke="currentColor" stroke-width="4"
                 stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M10 38h28" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
         </svg>
+        <h1>Bájalo</h1>
       </div>
-
-      <h1>Bájalo</h1>
       <p class="lema">Vídeo y audio de YouTube, Instagram y Facebook</p>
+    </header>
 
-      <p class="estado">
-        <span class="punto" aria-hidden="true"></span>
-        Servicio funcionando
-      </p>
+    <section class="tarjeta">
+      <form id="form" class="buscador" novalidate>
+        <label class="oculto" for="url">Enlace del vídeo</label>
+        <input id="url" name="url" type="text" inputmode="url" autocomplete="off"
+               spellcheck="false" placeholder="Pega aquí el enlace" autofocus>
+      </form>
 
-      <p class="nota">Esta es la instalación inicial. La pantalla de descarga llega en la próxima tarea.</p>
+      <p id="pista" class="pista">Pega un enlace de YouTube, Instagram o Facebook.</p>
+
+      <div id="vista" class="vista" hidden></div>
+
+      <section id="acciones" class="acciones" hidden>
+        <div class="fila-calidad">
+          <label for="calidad">Calidad</label>
+          <select id="calidad" class="selector"></select>
+        </div>
+
+        <button id="bajar-video" class="boton boton-principal" type="button">
+          Descargar vídeo
+        </button>
+        <button id="bajar-audio" class="boton boton-secundario" type="button">
+          Descargar solo audio (MP3)
+        </button>
+      </section>
+
+      <section id="caja-progreso" class="progreso" hidden>
+        <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="0" id="barra">
+          <div id="relleno" class="barra-relleno"></div>
+        </div>
+        <p id="estado" class="estado-texto"></p>
+      </section>
     </section>
 
     <footer class="pie">
       <span>Uso personal</span>
-      <a href="/api/salud">Comprobar servicio</a>
+      <a href="/api/salud">Estado del servicio</a>
     </footer>
   </main>
+
+  <script src="/app.js" type="module"></script>
 </body>
 </html>

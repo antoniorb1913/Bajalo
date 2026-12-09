@@ -1,0 +1,249 @@
+// Bájalo — pantalla principal.
+// Todo se construye con nodos del DOM, nunca con innerHTML: los títulos de los
+// vídeos son texto de terceros y no deben poder inyectar HTML.
+
+const entrada = document.getElementById("url");
+const form = document.getElementById("form");
+const pista = document.getElementById("pista");
+const vista = document.getElementById("vista");
+const acciones = document.getElementById("acciones");
+const calidad = document.getElementById("calidad");
+const bajarVideo = document.getElementById("bajar-video");
+const bajarAudio = document.getElementById("bajar-audio");
+const cajaProgreso = document.getElementById("caja-progreso");
+const relleno = document.getElementById("relleno");
+const barra = document.getElementById("barra");
+const estado = document.getElementById("estado");
+
+// Sin botón "Analizar": al dejar de escribir se lee el enlace solo. El retardo
+// evita lanzar una petición por cada letra pegada.
+const ESPERA_ANALISIS = 700;
+
+let enlace = "";
+let listo = false;
+let ocupado = false;
+let espera = null;
+let peticion = null;
+
+function nota(texto, esError = false) {
+  pista.textContent = texto;
+  pista.className = esError ? "pista error" : "pista";
+  pista.hidden = !texto;
+}
+
+function parrafo(texto, clase) {
+  const p = document.createElement("p");
+  p.textContent = texto;
+  if (clase) p.className = clase;
+  return p;
+}
+
+function limpiar() {
+  enlace = "";
+  listo = false;
+  vista.replaceChildren();
+  vista.hidden = true;
+  acciones.hidden = true;
+  cajaProgreso.hidden = true;
+  nota("");
+}
+
+function pintar(datos) {
+  vista.replaceChildren();
+
+  if (datos.thumbnail) {
+    const imagen = document.createElement("img");
+    imagen.src = datos.thumbnail;
+    imagen.alt = "Miniatura del vídeo";
+    imagen.loading = "lazy";
+    imagen.className = "miniatura";
+    vista.append(imagen);
+  }
+
+  const titulo = document.createElement("h2");
+  titulo.textContent = datos.title;
+  vista.append(titulo);
+
+  const detalles = [datos.uploader, datos.duration_text].filter(Boolean).join(" · ");
+  if (detalles) vista.append(parrafo(detalles, "meta"));
+
+  vista.hidden = false;
+
+  calidad.replaceChildren();
+  const mejor = document.createElement("option");
+  mejor.value = "";
+  mejor.textContent = "La mejor";
+  calidad.append(mejor);
+  for (const alto of datos.video_heights) {
+    const opcion = document.createElement("option");
+    opcion.value = String(alto);
+    opcion.textContent = `${alto}p`;
+    calidad.append(opcion);
+  }
+
+  acciones.hidden = false;
+  cajaProgreso.hidden = true;
+  nota("");
+  listo = true;
+}
+
+function fallo(mensaje) {
+  limpiar();
+  nota(mensaje, true);
+}
+
+async function analizar() {
+  const valor = entrada.value.trim();
+  if (!valor) {
+    limpiar();
+    return;
+  }
+
+  peticion?.abort();
+  peticion = new AbortController();
+  nota("Leyendo el enlace…");
+
+  try {
+    const respuesta = await fetch("/api/info", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: valor }),
+      signal: peticion.signal,
+    });
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok) {
+      fallo(datos.error ?? "Ese enlace no se puede usar.");
+      return;
+    }
+    enlace = valor;
+    pintar(datos);
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    fallo("No se ha podido conectar con el servidor.");
+  }
+}
+
+function pintarProgreso(datos) {
+  const porcentaje = Math.max(0, Math.min(100, datos.percent ?? 0));
+  relleno.style.width = `${porcentaje}%`;
+  barra.setAttribute("aria-valuenow", String(Math.round(porcentaje)));
+
+  if (datos.status === "error") {
+    estado.textContent = datos.error ?? "No se ha podido descargar.";
+    estado.className = "estado-texto error";
+    return;
+  }
+
+  if (datos.status === "done") {
+    estado.className = "estado-texto";
+    estado.textContent = `Guardado: ${datos.filename}`;
+
+    // En el PC el archivo ya está en la carpeta de Descargas. En el móvil está
+    // en el servidor, así que se trae solo: el usuario no debe buscar un enlace.
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      const descarga = document.createElement("a");
+      descarga.href = `/api/jobs/${datos.id}/file`;
+      descarga.download = datos.filename ?? "";
+      descarga.click();
+    }
+    return;
+  }
+
+  const partes = [datos.stage ?? "Descargando…"];
+  if (datos.speed) partes.push(datos.speed);
+  if (typeof datos.eta === "number") partes.push(`quedan ${datos.eta} s`);
+  estado.textContent = `${partes.join(" · ")} (${Math.round(porcentaje)}%)`;
+  estado.className = "estado-texto";
+}
+
+async function seguir(jobId) {
+  try {
+    const respuesta = await fetch(`/api/jobs/${jobId}`);
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok) {
+      ocupado = false;
+      habilitar(true);
+      pintarProgreso({ status: "error", error: datos.error });
+      return;
+    }
+
+    pintarProgreso(datos);
+    if (!datos.finished) {
+      setTimeout(() => seguir(jobId), 600);
+      return;
+    }
+    ocupado = false;
+    habilitar(true);
+  } catch {
+    ocupado = false;
+    habilitar(true);
+    pintarProgreso({ status: "error", error: "No se ha podido conectar con el servidor." });
+  }
+}
+
+function habilitar(si) {
+  bajarVideo.disabled = !si;
+  bajarAudio.disabled = !si;
+}
+
+async function descargar(modo) {
+  if (ocupado || !listo || !enlace) return;
+
+  ocupado = true;
+  habilitar(false);
+  cajaProgreso.hidden = false;
+  relleno.style.width = "0%";
+  estado.className = "estado-texto";
+  estado.textContent = "Empezando…";
+
+  const altura = modo === "video" && calidad.value ? Number(calidad.value) : null;
+
+  try {
+    const respuesta = await fetch("/api/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: enlace, mode: modo, quality: altura }),
+    });
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok) {
+      ocupado = false;
+      habilitar(true);
+      pintarProgreso({ status: "error", error: datos.error ?? "No se ha podido empezar." });
+      return;
+    }
+    seguir(datos.job_id);
+  } catch {
+    ocupado = false;
+    habilitar(true);
+    pintarProgreso({ status: "error", error: "No se ha podido conectar con el servidor." });
+  }
+}
+
+entrada.addEventListener("input", () => {
+  limpiar();
+  clearTimeout(espera);
+  const valor = entrada.value.trim();
+  if (valor.length < 10) return;
+  espera = setTimeout(analizar, ESPERA_ANALISIS);
+});
+
+// Pegar con el ratón o el menú contextual no siempre dispara "input" antes que
+// "paste"; se fuerza una lectura justo después.
+entrada.addEventListener("paste", () => {
+  setTimeout(() => {
+    limpiar();
+    analizar();
+  }, 0);
+});
+
+form.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  if (listo) descargar("video");
+  else analizar();
+});
+
+bajarVideo.addEventListener("click", () => descargar("video"));
+bajarAudio.addEventListener("click", () => descargar("audio"));

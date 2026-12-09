@@ -147,4 +147,36 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
+> **PR:** #4 — mergeada en `main` el 2026-12-09 (merge commit `d1f0d3f`).
+
+## T05 — Pantalla principal
+
+1. **Nombre:** Pantalla principal
+
+2. **¿Qué hace y por qué?:** Sustituye la página de pruebas por la pantalla definitiva, la que usa
+   el usuario final. Tres decisiones de diseño mandan aquí:
+   **no hay botón "Analizar"**: al dejar de escribir se lee el enlace solo (con 700 ms de espera, para
+   no lanzar una petición por cada letra), y un `AbortController` cancela la lectura anterior si el
+   usuario sigue escribiendo. **Dos botones grandes y nada más**: "Descargar vídeo" y "Descargar solo
+   audio"; la calidad vive en un desplegable discreto con "La mejor" por defecto, de modo que quien no
+   la toque ni la vea. **Estado inicial vacío**: solo el campo y una pista; los botones no aparecen
+   hasta que hay algo que descargar.
+   Se eliminaron `probar.html` y `probar.js`.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `web/index.html` (líneas 1–67): estructura de la pantalla.
+   - `web/app.js` (líneas 28–249): `analizar()`, `pintar()`, `descargar()` y el seguimiento del
+     progreso; el análisis automático está al final del archivo.
+   - `web/styles.css` (líneas 1–309): estilos, con la regla `[hidden]` que impide que una clase con
+     `display` vuelva a mostrar bloques ocultos.
+   - Eliminados: `web/probar.html` y `web/probar.js`.
+
+4. **Cómo comprobar que funciona:** abrir `http://127.0.0.1:8000/`, pegar
+   `https://www.youtube.com/watch?v=aqz-KE-bpKQ` sin pulsar nada. Aparecen miniatura, título,
+   *"Blender · 10:35"*, el desplegable de calidad y los dos botones. Pulsar "Descargar vídeo" o
+   "Descargar solo audio (MP3)": la barra avanza y al final pone **"Guardado: ..."**, con el archivo
+   en la carpeta Descargas. Un enlace de otra web (Vimeo) muestra el aviso en rojo debajo del campo.
+
+5. **Fecha de creación:** 2026-12-09
+
 > **PR:** pendiente.
