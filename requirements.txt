@@ -1,0 +1,6 @@
+# Dependencias de ejecución — versiones fijadas a propósito.
+# Para actualizar el motor de descarga: pip install -U yt-dlp
+fastapi==0.166.0
+uvicorn==0.56.0
+yt-dlp==2026.12.6
+python-multipart==0.0.34

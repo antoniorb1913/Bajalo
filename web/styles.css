@@ -1,0 +1,138 @@
+/* Bájalo — estilos base.
+   Letra grande, contraste alto y botones cómodos: los usuarios tienen ~60 años. */
+
+:root {
+  --fondo: #f2f5fb;
+  --superficie: #ffffff;
+  --texto: #101828;
+  --texto-suave: #5b6577;
+  --primario: #2f5bea;
+  --ok: #128a5b;
+  --borde: #dfe4ee;
+  --radio: 20px;
+  --sombra: 0 18px 40px rgba(16, 24, 40, 0.10);
+
+  --fuente: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 19px; /* base grande a propósito */
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--fuente);
+  background: radial-gradient(circle at 50% 0%, #ffffff 0%, var(--fondo) 60%);
+  color: var(--texto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.pantalla {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 44px 32px;
+  text-align: center;
+}
+
+.icono {
+  color: var(--primario);
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font-size: 2.5rem;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+
+.lema {
+  margin: 0 0 32px;
+  color: var(--texto-suave);
+  font-size: 1.05rem;
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 28px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: #e8f7f0;
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.punto {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 4px rgba(18, 138, 91, 0.15);
+}
+
+.nota {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.pie a {
+  color: var(--texto-suave);
+  text-decoration: none;
+  border-bottom: 1px solid var(--borde);
+}
+
+.pie a:hover {
+  color: var(--primario);
+  border-color: var(--primario);
+}
+
+/* En móvil el contenido ocupa más y los márgenes se reducen. */
+@media (max-width: 480px) {
+  body {
+    padding: 16px;
+    align-items: flex-start;
+    padding-top: 32px;
+  }
+
+  .tarjeta {
+    padding: 36px 22px;
+  }
+
+  h1 {
+    font-size: 2.1rem;
+  }
+}

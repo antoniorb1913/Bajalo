@@ -1,0 +1,17 @@
+# Entorno virtual de Python
+.venv/
+.tmp/
+
+# Cachés
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Archivos de usuario: nunca se suben
+downloads/
+data/
+
+# Secretos y logs
+.env
+*.log
