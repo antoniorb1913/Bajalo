@@ -16,16 +16,16 @@ from typing import Literal
 
 import yt_dlp
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.background import BackgroundTask
 
 from app import config, downloader, jobs, security, storage
 from app.errors import BajaloError, ContentUnavailableError
 
-# Desde el propio ordenador. Si algún día la app se abre por un túnel, el Host
-# deja de ser local y esta función se cierra sola.
-_LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+# Un año: si caducara a menudo, el usuario se quedaría fuera sin saber por qué.
+COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 
 @asynccontextmanager
@@ -33,11 +33,47 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     config.DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
     print(f"\n  {config.APP_NAME} funcionando en {config.APP_URL}")
     print(f"  Las descargas van a: {config.DOWNLOADS_DIR}")
+    print(f"  Clave de acceso: {security.access_token()}")
+    print("  (solo se pide cuando se entra desde fuera de casa)")
     print("  Para cerrar, pulsa Ctrl+C o cierra esta ventana.\n")
     yield
 
 
 app = FastAPI(title=config.APP_NAME, version=config.APP_VERSION, lifespan=lifespan)
+
+
+@app.middleware("http")
+async def puerta_de_acceso(request: Request, call_next):
+    """Cierra la app con una clave cuando se entra desde fuera de casa.
+
+    En local no se pide nada: no tendría sentido pedir una contraseña para usar
+    tu propio ordenador.
+    """
+    if security.is_local_request(request):
+        return await call_next(request)
+
+    token = security.access_token()
+
+    enviada = request.query_params.get("t")
+    if security.same_secret(enviada, token):
+        # Se guarda la clave en una cookie y se limpia de la barra de direcciones,
+        # para que no quede en el historial ni en una captura de pantalla.
+        destino = request.url.remove_query_params("t")
+        respuesta = RedirectResponse(url=str(destino), status_code=303)
+        respuesta.set_cookie(
+            "bajalo",
+            token,
+            max_age=COOKIE_MAX_AGE,
+            httponly=True,
+            secure=True,
+            samesite="lax",
+        )
+        return respuesta
+
+    if security.same_secret(request.cookies.get("bajalo"), token):
+        return await call_next(request)
+
+    return security.denied_response()
 
 
 class InfoRequest(BaseModel):
@@ -96,6 +132,19 @@ def job_status(job_id: str) -> dict[str, object]:
     return {"ok": True, **job.snapshot()}
 
 
+def _borrar_entregado(path: Path) -> None:
+    """Borra el archivo del PC cuando ya ha viajado al dispositivo.
+
+    Solo corre si la respuesta se envió entera: si el móvil corta la descarga a
+    medias, la tarea no llega a ejecutarse y el archivo se queda, para poder
+    reintentar sin volver a bajarlo de YouTube.
+    """
+    try:
+        path.unlink(missing_ok=True)
+    except OSError as exc:
+        print(f"  No se ha podido borrar {path.name}: {exc}")
+
+
 @app.get("/api/jobs/{job_id}/file")
 def job_file(job_id: str) -> FileResponse:
     """Entrega el archivo descargado. La ruta se resuelve aquí, nunca viene del cliente."""
@@ -106,7 +155,12 @@ def job_file(job_id: str) -> FileResponse:
     path = config.DOWNLOADS_DIR / Path(job.filename).name
     if not path.is_file():
         raise ContentUnavailableError("El archivo ya no está en el disco.")
-    return FileResponse(path, filename=path.name)
+
+    return FileResponse(
+        path,
+        filename=path.name,
+        background=BackgroundTask(_borrar_entregado, path),
+    )
 
 
 @app.get("/api/historial")
@@ -121,12 +175,10 @@ def abrir_carpeta(request: Request) -> dict[str, object]:
     """Abre el Explorador en la carpeta de descargas.
 
     Solo tiene sentido cuando el servidor y el usuario están en el mismo PC, así
-    que se exige que tanto el cliente como la URL sean locales. Con un túnel de
-    por medio, el Host deja de ser local y esta ruta queda cerrada.
+    que se exige que el `Host` sea local y que el cliente también lo sea.
     """
-    host = (request.headers.get("host") or "").split(":")[0].lower()
     cliente = request.client.host if request.client else ""
-    if cliente not in _LOCAL_HOSTS or host not in _LOCAL_HOSTS:
+    if not security.is_local_request(request) or cliente not in security.LOCAL_HOSTS:
         raise ContentUnavailableError(
             "Esa opción solo funciona desde el propio ordenador."
         )

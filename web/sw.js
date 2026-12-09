@@ -5,7 +5,7 @@
 // Por eso la estrategia es "red primero, caché si falla": nunca sirve código
 // viejo, que es la forma más rápida de volverse loco depurando.
 
-const CACHE = "bajalo-v1";
+const CACHE = "bajalo-v2";
 const SHELL = [
   "/",
   "/app.js",
@@ -15,11 +15,15 @@ const SHELL = [
 ];
 
 self.addEventListener("install", (evento) => {
+  // addAll es todo o nada: si UNA descarga falla, el service worker no se
+  // instala y Chrome deja de considerar la app instalable. Con allSettled, una
+  // caída puntual no tumba la instalación.
   evento.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
-      .then(() => self.skipWaiting()),
+    caches.open(CACHE).then((cache) =>
+      Promise.allSettled(SHELL.map((url) => cache.add(url))).then(() =>
+        self.skipWaiting(),
+      ),
+    ),
   );
 });
 
