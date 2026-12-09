@@ -40,6 +40,12 @@ Consecuencias prácticas, que se aplican a cada decisión:
   de 48×48 px como mínimo.
 - **Nada de estados ambiguos.** Si algo tarda, se ve una barra y un texto que dice qué está pasando.
 
+### 1.2. Regla fija: el repositorio se revisa siempre
+
+> **Cada vez que el usuario dice que ha subido algo, el repositorio se revisa antes de empezar
+> nada más.** No se pregunta "¿lo has subido?" ni se da por hecho: se ejecutan las comprobaciones
+> del apartado 6.8 y se cuenta el resultado. Esta regla no se olvida ni se salta por prisa.
+
 ---
 
 ## 2. Stack tecnológico — decisión y por qué
@@ -375,13 +381,16 @@ Una tarea solo está terminada cuando se cumple **todo** esto:
 6. **Despliegue inicial:** el PC del usuario, gratis, para construir y probar.
    **Destino final:** un mini PC dedicado (~80 € de segunda mano) o, si no, un VPS (~5 €/mes).
    El código es idéntico; migrar es copiar la carpeta y arrancar.
-7. **Dónde se guardan los archivos:** `downloads/` dentro del proyecto, con botón "Abrir carpeta"
-   en PC y una pantalla "Mis descargas" en el móvil.
+7. **Dónde se guardan los archivos:** en la **carpeta Descargas real de Windows**, la que está
+   registrada en `...\Explorer\User Shell Folders\{374DE290-123F-4565-9164-39C4925E467B}`. Puede
+   estar en otra unidad y con otro nombre (`D:\Users\MSI-PC\Download` en este equipo, en singular),
+   así que **nunca se supone `~/Downloads`**: se pregunta a Windows. Nunca dentro del proyecto;
+   `downloads/` es solo el almacén de reserva.
 8. **Instagram:** cookies exportadas una vez por el usuario, con guía paso a paso.
 9. **Ciclo de vida del archivo:** el servidor siempre baja el vídeo primero (el móvil no puede
-   descargar de YouTube por sí solo). Si la descarga se pidió desde el PC, el archivo se queda en
-   `downloads/`. Si se pidió desde el móvil, se borra del PC en cuanto el móvil lo ha recibido
-   entero. Si la entrega falla a medias, **no se borra**: queda para reintentar.
+   descargar de YouTube por sí solo). Si la descarga se pidió desde el PC, el archivo se queda en la
+   carpeta de Descargas. Si se pidió desde el móvil, se borra del PC en cuanto el móvil lo ha
+   recibido entero. Si la entrega falla a medias, **no se borra**: queda para reintentar.
 
 ---
 

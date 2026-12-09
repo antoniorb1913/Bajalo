@@ -17,7 +17,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from app import downloader
 from app.errors import BajaloError
@@ -25,11 +25,14 @@ from app.errors import BajaloError
 # Un PC de casa no es un servidor: dos descargas a la vez es más que suficiente.
 MAX_CONCURRENT = 2
 
+Mode = Literal["video", "audio"]
+
 
 @dataclass
 class Job:
     id: str
     url: str
+    mode: Mode
     quality: int | None
     status: str = "queued"
     percent: float = 0.0
@@ -44,6 +47,7 @@ class Job:
         """Lo que se envía a la interfaz. Nada de rutas internas del disco."""
         return {
             "id": self.id,
+            "mode": self.mode,
             "status": self.status,
             "percent": round(self.percent, 1),
             "speed": self.speed,
@@ -62,9 +66,9 @@ _executor = ThreadPoolExecutor(
 )
 
 
-def create(url: str, quality: int | None) -> Job:
+def create(url: str, quality: int | None, mode: Mode = "video") -> Job:
     """Registra una descarga y la pone en marcha."""
-    job = Job(id=uuid.uuid4().hex[:12], url=url, quality=quality)
+    job = Job(id=uuid.uuid4().hex[:12], url=url, mode=mode, quality=quality)
     with _lock:
         _jobs[job.id] = job
     _executor.submit(_run, job)
@@ -129,18 +133,21 @@ def _on_progress(job: Job, data: dict[str, Any]) -> None:
             job, percent=100.0, stage="Preparando el archivo…", speed=None, eta=None
         )
     elif status == "started":
-        # Hooks de postprocesado: aquí es donde ffmpeg une vídeo y audio.
-        _update(
-            job, stage="Uniendo vídeo y audio…", percent=100.0, speed=None, eta=None
-        )
+        # Hooks de postprocesado: aquí es donde ffmpeg une o convierte.
+        _update(job, stage="Convirtiendo…", percent=100.0, speed=None, eta=None)
 
 
 def _run(job: Job) -> None:
     _update(job, status="downloading", stage="Conectando…")
     try:
-        path = downloader.download_video(
-            job.url, job.quality, lambda data: _on_progress(job, data)
-        )
+        if job.mode == "audio":
+            path = downloader.download_audio(
+                job.url, lambda data: _on_progress(job, data)
+            )
+        else:
+            path = downloader.download_video(
+                job.url, job.quality, lambda data: _on_progress(job, data)
+            )
     except BajaloError as exc:
         _update(
             job, status="error", stage="Error", error=exc.message, speed=None, eta=None

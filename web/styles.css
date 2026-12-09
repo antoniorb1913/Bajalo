@@ -194,6 +194,36 @@ h1 {
   margin-bottom: 8px;
 }
 
+/* Selector Vídeo / Solo audio */
+
+.modos {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: #eef1f8;
+}
+
+.modo {
+  flex: 1;
+  min-height: 48px;
+  font: inherit;
+  font-weight: 600;
+  padding: 12px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.modo-activo {
+  background: #ffffff;
+  color: var(--primario);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.10);
+}
+
 .selector {
   width: 100%;
   font: inherit;

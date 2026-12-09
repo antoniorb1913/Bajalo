@@ -10,6 +10,7 @@ import shutil
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 import yt_dlp
 from fastapi import FastAPI, Request
@@ -38,6 +39,7 @@ class InfoRequest(BaseModel):
 
 class DownloadRequest(BaseModel):
     url: str = Field(min_length=1, max_length=security.MAX_URL_LENGTH)
+    mode: Literal["video", "audio"] = "video"
     quality: int | None = Field(default=None, ge=144, le=4320)
 
 
@@ -72,7 +74,9 @@ def link_info(payload: InfoRequest) -> dict[str, object]:
 def start_download(payload: DownloadRequest) -> dict[str, object]:
     """Pone una descarga en marcha y devuelve su identificador."""
     platform, url = security.parse_link(payload.url)
-    job = jobs.create(url, payload.quality)
+    # La calidad solo tiene sentido en vídeo; en audio se ignora aunque llegue.
+    quality = payload.quality if payload.mode == "video" else None
+    job = jobs.create(url, quality, payload.mode)
     return {"ok": True, "job_id": job.id, "platform": platform}
 
 
