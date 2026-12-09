@@ -46,3 +46,39 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
    permite pasar a primer plano; se resuelve en T13 (acceso directo + arranque invisible).
 
 5. **Fecha de creación:** 2026-12-09
+
+> **PR:** #1 — mergeada en `main` el 2026-12-09 (merge commit `5afbbf1`).
+
+## T02 — Analizar enlace
+
+1. **Nombre:** Analizar enlace
+
+2. **¿Qué hace y por qué?:** Expone `POST /api/info`, que recibe un enlace y devuelve título,
+   miniatura, duración, autor, calidades disponibles y si tiene audio, **sin descargar nada**. Es la
+   pieza que permite enseñar qué se va a bajar antes de bajar 300 MB. La lógica se separa en tres
+   capas para que cada una se pueda cambiar sin tocar las demás: `security.py` valida y normaliza el
+   enlace contra una lista blanca de dominios (sin ella el motor haría peticiones a cualquier URL,
+   lo que abre la puerta a SSRF), `errors.py` traduce los mensajes en inglés del motor a frases en
+   español, y `downloader.py` es la única capa que habla con yt-dlp. Incluye la página
+   `/probar.html`, temporal, para que la tarea se pueda comprobar desde el navegador en lugar de
+   leyendo JSON; desaparece en T05.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/security.py` (líneas 32–70): lista blanca de dominios y normalización del enlace.
+   - `app/errors.py` (líneas 10–112): jerarquía de errores y tabla de traducción `_HINTS`.
+   - `app/downloader.py` (líneas 20–90): opciones del motor, `probe()`, formato de duración y
+     resumen, con el filtro que descarta los *storyboards* de YouTube.
+   - `app/main.py` (líneas 33–65): modelo de entrada, manejador de errores y endpoint `/api/info`.
+   - `web/probar.html` (líneas 1–34) y `web/probar.js` (líneas 1–76): página de pruebas.
+   - `web/styles.css` (líneas 103–217): estilos del formulario y del resultado.
+
+4. **Cómo comprobar que funciona:** abrir `http://127.0.0.1:8000/probar.html`, pegar
+   `https://www.youtube.com/watch?v=aqz-KE-bpKQ` y pulsar **Analizar**. Aparecen la miniatura, el
+   título *"Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film"*, la línea
+   *"Blender · 10:35"*, las calidades `2160p, 1440p, 1080p, 720p, 480p, 360p, 240p, 144p`,
+   *"Tiene audio"* y *"Plataforma: youtube"*. Con un enlace de otra web (por ejemplo Vimeo) sale en
+   rojo *"Solo se pueden descargar enlaces de YouTube, Instagram o Facebook."*
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** pendiente.

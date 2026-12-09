@@ -298,6 +298,30 @@ Sí, pero **mínimos y sin ceremonia**:
   y GitHub genera la release con el zip del código. Útil como "punto de retorno" si algo se rompe.
 - No se usan para nada más. Es un proyecto de casa, no un producto con versionado semántico estricto.
 
+### 6.8. Cuando el usuario dice que ya está subido
+
+Después de que el usuario avise de que ha subido, mergeado y borrado la rama, **no se da por
+supuesto: se comprueba**. El agente revisa el repositorio de verdad y reporta el resultado antes de
+empezar la siguiente tarea.
+
+Primero `git fetch --all --prune`. Después, estas comprobaciones:
+
+| Comprobación | Comando | Debe dar |
+|---|---|---|
+| `main` al día | `git status -sb` | `## main...origin/main`, sin `ahead` ni `behind` |
+| El trabajo está en `main` | `git log --oneline -5` | aparece el commit (o el merge de la PR) |
+| La rama se borró | `git branch -a` | no queda ninguna `feat/Txx-...` |
+| Sin cambios sin subir | `git diff --stat HEAD origin/main` | vacío |
+| Nada que debiera estar ignorado | `git ls-tree -r --name-only origin/main` | sin `.venv`, `downloads`, `data`, `.tmp` ni cachés |
+| Archivos esperados | ídem | están `README.md`, `AGENTS.md`, `docs/`, `app/`, `web/` |
+
+Después:
+
+1. Se anota el **número real de PR** en `docs/HISTORIAL.md`. Sale del mensaje del merge commit:
+   `Merge pull request #N from usuario/rama`.
+2. Se reporta al usuario en una tabla corta: comprobación y resultado.
+3. Si algo no cuadra, se avisa y **no se empieza la tarea siguiente** hasta resolverlo.
+
 ---
 
 ## 7. Cómo se comunica el agente con el usuario

@@ -11,7 +11,7 @@
 | ID | Tarea | Estado | Rama |
 |---|---|---|---|
 | T01 | Esqueleto y arranque | ✅ confirmada | `feat/T01-esqueleto` |
-| T02 | Analizar enlace | pendiente | `feat/T02-analizar-enlace` |
+| T02 | Analizar enlace | ✅ confirmada | `feat/T02-analizar-enlace` |
 | T03 | Descargar vídeo MP4 | pendiente | `feat/T03-descargar-video` |
 | T04 | Descargar audio MP3 | pendiente | `feat/T04-descargar-audio` |
 | T05 | Pantalla principal | pendiente | `feat/T05-pantalla-principal` |

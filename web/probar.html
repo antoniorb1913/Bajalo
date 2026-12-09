@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f5bea">
+  <title>Probar un enlace — Bájalo</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="pantalla">
+    <section class="tarjeta">
+      <h1>Probar un enlace</h1>
+      <p class="lema">Página de pruebas de la tarea T02. Desaparece en T05.</p>
+
+      <form id="form" class="formulario">
+        <label class="oculto" for="url">Enlace del vídeo</label>
+        <input id="url" name="url" type="text" inputmode="url" autocomplete="off"
+               placeholder="Pega aquí el enlace" required>
+        <button type="submit" class="boton">Analizar</button>
+      </form>
+
+      <div id="resultado" class="resultado" hidden></div>
+    </section>
+
+    <footer class="pie">
+      <a href="/">Volver</a>
+      <span>Uso personal</span>
+    </footer>
+  </main>
+
+  <script src="/probar.js" type="module"></script>
+</body>
+</html>
