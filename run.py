@@ -67,14 +67,45 @@ def open_when_ready() -> None:
         time.sleep(WAIT_INTERVAL)
 
 
+# Se guarda a nivel de módulo a propósito: el archivo de registro debe vivir lo
+# que viva el proceso, así que no puede cerrarse al salir de la función.
+_registro = None
+
+
+def _preparar_salida() -> None:
+    """Con `pythonw` no hay consola: `sys.stdout` y `sys.stderr` son `None`.
+
+    En ese caso cualquier `print`, o cualquier log de uvicorn, revienta el
+    proceso nada más arrancar. Se manda todo a un archivo, que además sirve para
+    diagnosticar sin abrir una consola.
+    """
+    global _registro
+
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    _registro = open(  # noqa: SIM115
+        config.DATA_DIR / "servidor.log", "a", buffering=1, encoding="utf-8"
+    )
+    sys.stdout = sys.stdout or _registro
+    sys.stderr = sys.stderr or _registro
+
+
 def main() -> None:
+    _preparar_salida()
+
+    # El autoarranque del sistema usa --no-browser: al encender el PC el
+    # servidor debe quedar listo sin abrirle una pestaña a nadie.
+    con_navegador = config.OPEN_BROWSER and "--no-browser" not in sys.argv
+
     if is_running():
         print(f"Bájalo ya estaba funcionando en {config.APP_URL}")
-        if config.OPEN_BROWSER:
+        if con_navegador:
             open_browser()
         return
 
-    if config.OPEN_BROWSER:
+    if con_navegador:
         print(f"Abriendo el navegador en {config.APP_URL}")
         print("Si no se abre solo, copia esa dirección en el navegador.\n")
         threading.Thread(target=open_when_ready, daemon=True).start()

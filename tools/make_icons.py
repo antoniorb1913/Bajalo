@@ -34,8 +34,13 @@ def _rectangulo_redondeado(px: float, py: float, media: float, radio: float) -> 
     return math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - radio
 
 
-def _en_triangulo(px: float, py: float, a: tuple[float, float], b: tuple[float, float],
-                  c: tuple[float, float]) -> bool:
+def _en_triangulo(
+    px: float,
+    py: float,
+    a: tuple[float, float],
+    b: tuple[float, float],
+    c: tuple[float, float],
+) -> bool:
     def signo(p1, p2, p3):
         return (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1])
 
@@ -124,6 +129,18 @@ def _png(size: int, pixels: bytes) -> bytes:
     )
 
 
+def _ico(png: bytes, lado: int = 256) -> bytes:
+    """Envuelve un PNG cuadrado en un ICO.
+
+    Windows acepta PNG dentro de ICO desde Vista, así que no hay que convertir
+    a mapa de bits: sirve el mismo dibujo que ya tenemos.
+    """
+    cabecera = struct.pack("<HHH", 0, 1, 1)  # reservado, tipo icono, 1 imagen
+    # Ancho/alto 0 significan 256. Planos 1, 32 bits por píxel.
+    entrada = struct.pack("<BBBBHHII", 0, 0, 0, 0, 1, 32, len(png), 6 + 16)
+    return cabecera + entrada + png
+
+
 def main() -> None:
     ICONS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -135,6 +152,11 @@ def main() -> None:
         destino = ICONS_DIR / nombre
         destino.write_bytes(_png(size, _imagen(size, maskable)))
         print(f"escrito {destino.relative_to(ICONS_DIR.parent.parent)}")
+
+    # Icono para los accesos directos de Windows.
+    icono = ICONS_DIR / "bajalo.ico"
+    icono.write_bytes(_ico(_png(256, _imagen(256, False))))
+    print(f"escrito {icono.relative_to(ICONS_DIR.parent.parent)}")
 
 
 if __name__ == "__main__":

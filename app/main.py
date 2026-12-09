@@ -49,7 +49,7 @@ async def puerta_de_acceso(request: Request, call_next):
     En local no se pide nada: no tendría sentido pedir una contraseña para usar
     tu propio ordenador.
     """
-    if security.is_local_request(request):
+    if security.is_local_request(request) or security.is_public_path(request.url.path):
         return await call_next(request)
 
     token = security.access_token()
