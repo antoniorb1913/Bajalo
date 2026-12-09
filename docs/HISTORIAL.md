@@ -46,3 +46,5 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
    permite pasar a primer plano; se resuelve en T13 (acceso directo + arranque invisible).
 
 5. **Fecha de creación:** 2026-12-09
+
+> **PR:** #1 — mergeada en `main` el 2026-12-09 (merge commit `5afbbf1`).
