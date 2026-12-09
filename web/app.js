@@ -326,3 +326,13 @@ abrirCarpeta.addEventListener("click", async () => {
 });
 
 cargarHistorial();
+
+// --- Instalable (PWA) ------------------------------------------------------
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((error) => {
+      console.warn("No se ha podido registrar el service worker", error);
+    });
+  });
+}
