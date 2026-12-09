@@ -302,7 +302,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
-> **PR:** pendiente.
+> **PR:** #9 — mergeada en `main` el 2026-12-09 (merge commit `1eb3893`).
 
 ## T14 — Instalable en Android
 
@@ -326,6 +326,77 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
    aplicación"**. Debe ofrecer instalar (no solo acceso directo) y, al aceptar, abrirse en ventana
    propia con el icono de la flecha. Si antes se había intentado, hay que borrar los datos del sitio
    para que Chrome olvide el service worker fallido.
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** #9 — mergeada en `main` el 2026-12-09 (merge commit `1eb3893`).
+
+## T10 — Errores en español y actualización del motor
+
+1. **Nombre:** Errores en español y actualización del motor
+
+2. **¿Qué hace y por qué?:** Añade un botón discreto en el pie ("Motor 2026.12.06") que actualiza
+   yt-dlp desde la propia app, sin abrir una consola. yt-dlp se queda viejo cada vez que YouTube
+   cambia algo y entonces **todas** las descargas fallan a la vez; con esto se arregla sin depender
+   de que alguien esté delante del PC.
+   Decisión importante: **la versión nueva no entra en vigor hasta reiniciar la app** (Python ya
+   tiene el módulo en memoria) y el mensaje lo dice tal cual. Se descartó reiniciar el proceso por
+   cuenta propia: un reinicio automático mal hecho dejaría al usuario sin app y sin forma de
+   arreglarlo.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/engine.py` (líneas 26–66): versión instalada y ejecución de `pip`.
+   - `app/main.py` (líneas 174–196): `/api/motor` y `/api/motor/actualizar`.
+   - `web/app.js` (líneas 344–392): el botón y sus mensajes.
+   - `web/index.html` (línea 79): el botón del pie.
+
+4. **Cómo comprobar que funciona:** en el pie pone **"Motor 2026.12.06"**. Al pulsarlo aparece
+   *"Actualizando…"* unos segundos y luego, encima del campo, *"El motor ya estaba al día
+   (2026.12.6)."* Si hubiera versión nueva, diría que hay que reiniciar para aplicarla.
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** pendiente.
+
+## T15 — Vaciar el historial
+
+1. **Nombre:** Vaciar el historial
+
+2. **¿Qué hace y por qué?:** Añade un botón **"Limpiar"** en la cabecera de "Últimas descargas", con
+   `DELETE /api/historial` y `storage.clear()`. **No borra ningún archivo**, solo la lista, y por eso
+   pide confirmación con ese aviso escrito: un botón que dice "historial" y borra sin preguntar puede
+   hacer pensar que se llevan por delante los vídeos.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/storage.py` (líneas 67–71): `clear()`.
+   - `app/main.py` (líneas 167–170): la ruta `DELETE`.
+   - `web/index.html` (línea 67) y `web/app.js` (líneas 393–411): el botón y la confirmación.
+   - `web/styles.css` (líneas 290–295): la fila de acciones de la cabecera.
+
+4. **Cómo comprobar que funciona:** pulsar **"Limpiar"** → diálogo de confirmación → aceptar → la
+   tarjeta desaparece. Los archivos siguen en la carpeta de Descargas.
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** pendiente.
+
+## T16 — Aviso de descarga finalizada
+
+1. **Nombre:** Aviso de descarga finalizada
+
+2. **¿Qué hace y por qué?:** Cuando una descarga termina, el texto de estado se convierte en un
+   **aviso verde con "✓ Descarga finalizada"** y el nombre del archivo debajo. En el móvil añade una
+   tercera línea: *"Guardado en tu teléfono"*.
+   Se hizo reutilizando el párrafo de estado en vez de añadir otro bloque: menos cachivaches en
+   pantalla y el mismo sitio donde el usuario ya estaba mirando el porcentaje.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `web/app.js` (líneas 127–165): `pintarProgreso()`, con el aviso en la rama de terminado.
+   - `web/styles.css` (líneas 257–268): el estilo verde del aviso.
+
+4. **Cómo comprobar que funciona:** descargar algo y, al terminar, ver la caja verde con
+   **"✓ Descarga finalizada"** y el nombre del archivo. Desaparece al empezar otra descarga o al
+   borrar el enlace del campo.
 
 5. **Fecha de creación:** 2026-12-09
 

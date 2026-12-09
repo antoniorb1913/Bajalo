@@ -62,3 +62,10 @@ def recent(limit: int = 15) -> list[dict[str, Any]]:
     """Las últimas descargas, de la más nueva a la más vieja."""
     with _lock:
         return _read()[:limit]
+
+
+def clear() -> None:
+    """Vacía el historial. Los archivos descargados no se tocan."""
+    with _lock:
+        config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+        _file().write_text("[]", encoding="utf-8")

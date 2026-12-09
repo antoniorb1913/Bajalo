@@ -253,6 +253,19 @@ body {
   font-weight: 600;
 }
 
+/* Aviso de descarga terminada: verde, con el nombre del archivo debajo. */
+.estado-texto.exito {
+  background: #e8f7f0;
+  color: #0f5132;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.55;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
 /* --- Historial --- */
 
 .historial {
@@ -272,6 +285,12 @@ body {
 .historial-cabecera h2 {
   margin: 0;
   font-size: 1rem;
+}
+
+.historial-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .boton-enlace {

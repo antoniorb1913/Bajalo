@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
-from app import config, downloader, jobs, security, storage
+from app import config, downloader, engine, jobs, security, storage
 from app.errors import BajaloError, ContentUnavailableError
 
 # Un año: si caducara a menudo, el usuario se quedaría fuera sin saber por qué.
@@ -161,6 +161,39 @@ def job_file(job_id: str) -> FileResponse:
         filename=path.name,
         background=BackgroundTask(_borrar_entregado, path),
     )
+
+
+@app.delete("/api/historial")
+def limpiar_historial() -> dict[str, object]:
+    """Vacía la lista de últimas descargas. No borra ningún archivo del disco."""
+    storage.clear()
+    return {"ok": True}
+
+
+@app.get("/api/motor")
+def motor() -> dict[str, object]:
+    """Versión instalada del motor y versión que está usando el servidor ahora."""
+    return {
+        "ok": True,
+        "instalada": engine.installed_version(),
+        "en_uso": yt_dlp.version.__version__,
+    }
+
+
+@app.post("/api/motor/actualizar")
+def actualizar_motor() -> dict[str, object]:
+    """Busca e instala la última versión del motor.
+
+    La ruta es síncrona, así que FastAPI la ejecuta en su pool de hilos y las
+    descargas en curso no se bloquean mientras pip trabaja.
+    """
+    version, cambio = engine.update()
+    return {
+        "ok": True,
+        "version": version,
+        "en_uso": yt_dlp.version.__version__,
+        "reiniciar": cambio,
+    }
 
 
 @app.get("/api/historial")

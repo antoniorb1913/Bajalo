@@ -136,12 +136,16 @@ function pintarProgreso(datos) {
   }
 
   if (datos.status === "done") {
-    estado.className = "estado-texto";
-    estado.textContent = `Guardado: ${datos.filename}`;
+    // Aviso bien visible: el usuario tiene que saber que ha terminado sin dudar.
+    const enTelefono = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    estado.className = "estado-texto exito";
+    estado.textContent = enTelefono
+      ? `✓ Descarga finalizada\n${datos.filename}\nGuardado en tu teléfono`
+      : `✓ Descarga finalizada\n${datos.filename}`;
 
     // En el PC el archivo ya está en la carpeta de Descargas. En el móvil está
     // en el servidor, así que se trae solo: el usuario no debe buscar un enlace.
-    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    if (enTelefono) {
       const descarga = document.createElement("a");
       descarga.href = `/api/jobs/${datos.id}/file`;
       descarga.download = datos.filename ?? "";
@@ -336,3 +340,72 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+
+// --- Motor de descarga -----------------------------------------------------
+
+const botonMotor = document.getElementById("motor");
+
+async function cargarMotor() {
+  try {
+    const respuesta = await fetch("/api/motor");
+    if (!respuesta.ok) return;
+    const datos = await respuesta.json();
+    botonMotor.textContent = `Motor ${datos.en_uso}`;
+    botonMotor.title = "Actualizar el motor de descarga";
+  } catch (error) {
+    console.warn("No se ha podido leer la versión del motor", error);
+  }
+}
+
+botonMotor.addEventListener("click", async () => {
+  botonMotor.disabled = true;
+  const antes = botonMotor.textContent;
+  botonMotor.textContent = "Actualizando…";
+
+  try {
+    const respuesta = await fetch("/api/motor/actualizar", { method: "POST" });
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok) {
+      botonMotor.textContent = antes;
+      nota(datos.error ?? "No se ha podido actualizar el motor.", true);
+      return;
+    }
+
+    botonMotor.textContent = `Motor ${datos.version}`;
+    if (datos.reiniciar) {
+      nota(
+        `Motor actualizado a ${datos.version}. Reinicia Bájalo (o el PC) para que surta efecto.`,
+      );
+    } else {
+      nota(`El motor ya estaba al día (${datos.version}).`);
+    }
+  } catch {
+    botonMotor.textContent = antes;
+    nota("No se ha podido conectar con el servidor.", true);
+  } finally {
+    botonMotor.disabled = false;
+  }
+});
+
+cargarMotor();
+
+// --- Vaciar el historial ---------------------------------------------------
+
+const limpiarHistorial = document.getElementById("limpiar-historial");
+
+limpiarHistorial.addEventListener("click", async () => {
+  const seguro = confirm(
+    "¿Vaciar la lista de últimas descargas?\n\nLos archivos ya descargados NO se borran.",
+  );
+  if (!seguro) return;
+
+  try {
+    const respuesta = await fetch("/api/historial", { method: "DELETE" });
+    if (!respuesta.ok) throw new Error("respuesta no válida");
+    historialLista.replaceChildren();
+    historial.hidden = true;
+  } catch {
+    espacio.textContent = "No se ha podido limpiar el historial.";
+  }
+});
