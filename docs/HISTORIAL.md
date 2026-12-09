@@ -1,0 +1,48 @@
+# Historial — Bájalo
+
+Registro detallado de cada tarea confirmada por el usuario, en orden cronológico.
+
+**Formato obligatorio — cinco campos por entrada:**
+
+1. **Nombre** de la tarea.
+2. **¿Qué hace y por qué?** — qué se construyó y qué problema resuelve.
+3. **Dónde verlo** — archivo y líneas de código reales.
+4. **Cómo comprobar que funciona** — los pasos exactos que se dieron al usuario.
+5. **Fecha de creación**.
+
+> Las entradas se añaden **solo** cuando el usuario confirma con "si", "sí" o "todo bien".
+> Mientras tanto, la tarea permanece como `esperando validación` en `docs/tareas.md`.
+
+---
+
+<!-- Las entradas se añaden aquí, de la más antigua a la más reciente. -->
+
+## T01 — Esqueleto y arranque
+
+1. **Nombre:** Esqueleto y arranque
+
+2. **¿Qué hace y por qué?:** Monta la base ejecutable del proyecto. Un servidor FastAPI sirve el
+   frontend desde el mismo proceso —sin CDN ni dependencias externas, para que la app siga abriendo
+   aunque falle internet— y expone `/api/salud`, que informa de la versión del motor y de si `ffmpeg`
+   está disponible; está pensado para diagnosticar averías sin abrir una consola. El arranque
+   `run.py` espera a que el puerto responda de verdad antes de abrir el navegador y detecta si la app
+   ya estaba corriendo, para que un doble clic repetido no muestre un "puerto ocupado" que asusta.
+   Incluye los dos scripts de doble clic (`instalar.bat` e `iniciar.bat`) y las dependencias fijadas
+   a versiones exactas.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/config.py` (líneas 14–31): rutas del proyecto y ajustes de servidor.
+   - `app/main.py` (líneas 21–43): aplicación FastAPI, `/api/salud` y servido del frontend.
+   - `run.py` (líneas 31–86): detección de instancia activa, apertura del navegador y arranque.
+   - `iniciar.bat` (líneas 1–20) e `instalar.bat` (líneas 1–41): arranque e instalación por doble clic.
+   - `web/index.html` (líneas 1–39) y `web/styles.css` (líneas 1–138): pantalla inicial y estilos base.
+   - `requirements.txt` (líneas 1–6) y `requirements-dev.txt` (líneas 1–5): dependencias fijadas.
+
+4. **Cómo comprobar que funciona:** doble clic en `iniciar.bat`; en la ventana de consola aparece
+   `Bájalo funcionando en http://127.0.0.1:8000` y el navegador muestra la tarjeta de Bájalo con
+   **"Servicio funcionando"** en verde. Abriendo `/api/salud` responde `ok: true`, la versión de
+   yt-dlp y `ffmpeg: true`. Un segundo doble clic no da error de puerto ocupado.
+   *Limitación conocida:* si el navegador ya estaba abierto, la pestaña se abre pero Windows no le
+   permite pasar a primer plano; se resuelve en T13 (acceso directo + arranque invisible).
+
+5. **Fecha de creación:** 2026-12-09
