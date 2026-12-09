@@ -15,7 +15,7 @@
 | T03 | Descargar vídeo MP4 | ✅ confirmada | `feat/T03-descargar-video` |
 | T04 | Descargar audio MP3 | ✅ confirmada | `feat/T04-descargar-audio` |
 | T05 | Pantalla principal | ✅ confirmada | `feat/T05-pantalla-principal` |
-| T06 | Mis descargas y abrir carpeta | pendiente | `feat/T06-mis-descargas` |
+| T06 | Mis descargas y abrir carpeta | ✅ confirmada | `feat/T06-mis-descargas` |
 | T07 | PWA instalable | pendiente | `feat/T07-pwa` |
 | T08 | Acceso desde fuera de casa | pendiente | `feat/T08-acceso-remoto` |
 | T09 | Cookies: Instagram y YouTube | pendiente | `feat/T09-cookies` |

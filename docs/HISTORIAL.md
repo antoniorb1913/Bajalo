@@ -179,4 +179,36 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
+> **PR:** #5 — mergeada en `main` el 2026-12-09 (merge commit `10edb06`).
+
+## T06 — Mis descargas y abrir carpeta
+
+1. **Nombre:** Mis descargas y abrir carpeta
+
+2. **¿Qué hace y por qué?:** Cierra el problema de "he descargado y no encuentro el archivo".
+   Tres piezas: un **historial en JSON** (`storage.py`) con las últimas 50 descargas (nombre, tamaño,
+   modo, plataforma y fecha) que se escribe al terminar cada trabajo; una **tarjeta "Últimas
+   descargas"** bajo la pantalla principal con esos datos y el espacio libre del disco, que avisa si
+   quedan menos de 2 GB; y un **botón "Abrir carpeta"** que lanza el Explorador en la carpeta de
+   descargas.
+   Ese botón es lo único del proyecto que ejecuta un programa, así que lleva doble candado: exige que
+   el cliente **y** la URL sean locales. Cuando la app vaya por un túnel, el `Host` deja de ser local
+   y la ruta se cierra sola.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/storage.py` (líneas 24–64): lectura, escritura y recorte del historial.
+   - `app/jobs.py` (líneas 32, 70 y 147–187): `platform` en el trabajo y el registro al terminar.
+   - `app/main.py` (líneas 113–142): `/api/historial` y `/api/abrir-carpeta` con sus comprobaciones.
+   - `web/index.html` (líneas 59–70): la tarjeta del historial.
+   - `web/app.js` (líneas 252–328): pintado del historial, espacio libre y apertura de carpeta.
+   - `web/styles.css` (líneas 256–383): estilos del historial.
+
+4. **Cómo comprobar que funciona:** descargar cualquier cosa y mirar debajo de la tarjeta: aparece
+   **"Últimas descargas"** con el nombre, la fecha, el tamaño y el tipo (*Vídeo* o *Audio*), más una
+   línea con el espacio libre. Al pulsar **"Abrir carpeta"** se abre el Explorador de Windows en
+   `D:\Users\MSI-PC\Download`. Llamando a `/api/abrir-carpeta` con un `Host` ajeno responde
+   *"Esa opción solo funciona desde el propio ordenador."*
+
+5. **Fecha de creación:** 2026-12-09
+
 > **PR:** pendiente.
