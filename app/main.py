@@ -15,13 +15,13 @@ from pathlib import Path
 from typing import Literal
 
 import yt_dlp
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
-from app import config, downloader, engine, jobs, security, storage
+from app import config, cookies, downloader, engine, jobs, limits, security, storage
 from app.errors import BajaloError, ContentUnavailableError
 
 # Un año: si caducara a menudo, el usuario se quedaría fuera sin saber por qué.
@@ -52,6 +52,22 @@ async def puerta_de_acceso(request: Request, call_next):
     if security.is_local_request(request) or security.is_public_path(request.url.path):
         return await call_next(request)
 
+    # Detrás del túnel todos los clientes parecen 127.0.0.1; la IP real llega en
+    # X-Forwarded-For (la pone Tailscale). Sin esto, un desconocido que fallara
+    # diez veces dejaría bloqueados a todos los demás.
+    reenviada = request.headers.get("x-forwarded-for", "")
+    cliente = reenviada.split(",")[0].strip() or (
+        request.client.host if request.client else "desconocido"
+    )
+    if limits.is_blocked(cliente):
+        return JSONResponse(
+            status_code=429,
+            content={
+                "ok": False,
+                "error": "Demasiados intentos fallidos. Espera unos minutos e inténtalo otra vez.",
+            },
+        )
+
     token = security.access_token()
 
     enviada = request.query_params.get("t")
@@ -73,7 +89,36 @@ async def puerta_de_acceso(request: Request, call_next):
     if security.same_secret(request.cookies.get("bajalo"), token):
         return await call_next(request)
 
+    limits.register_failure(cliente)
     return security.denied_response()
+
+
+# El navegador no carga nada de fuera salvo las miniaturas de los vídeos.
+_CSP = (
+    "default-src 'self'; "
+    "img-src 'self' data: https:; "
+    "style-src 'self' 'unsafe-inline'; "
+    "script-src 'self'; "
+    "connect-src 'self'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'none'; "
+    "form-action 'self'"
+)
+
+
+@app.middleware("http")
+async def cabeceras_de_seguridad(request: Request, call_next):
+    """Cabeceras que no cuestan nada y cierran las puertas de siempre.
+
+    Va la última a propósito: así envuelve también las respuestas de la puerta
+    de acceso (el 401) y no solo las del resto de la aplicación.
+    """
+    respuesta = await call_next(request)
+    respuesta.headers.setdefault("X-Content-Type-Options", "nosniff")
+    respuesta.headers.setdefault("Referrer-Policy", "same-origin")
+    respuesta.headers.setdefault("X-Frame-Options", "DENY")
+    respuesta.headers.setdefault("Content-Security-Policy", _CSP)
+    return respuesta
 
 
 class InfoRequest(BaseModel):
@@ -167,6 +212,31 @@ def job_file(job_id: str) -> FileResponse:
 def limpiar_historial() -> dict[str, object]:
     """Vacía la lista de últimas descargas. No borra ningún archivo del disco."""
     storage.clear()
+    return {"ok": True}
+
+
+@app.get("/api/cookies")
+def estado_cookies() -> dict[str, object]:
+    """¿Hay cookies de sesión cargadas?"""
+    return {"ok": True, **cookies.status()}
+
+
+@app.post("/api/cookies")
+async def subir_cookies(archivo: UploadFile = File(...)) -> dict[str, object]:  # noqa: B008
+    """Recibe el cookies.txt exportado del navegador.
+
+    Se lee con un tope de tamaño para no cargar en memoria un archivo enorme
+    por error; la validación de contenido vive en `cookies.py`.
+    """
+    contenido = await archivo.read(cookies.MAX_BYTES + 1)
+    tamano = cookies.save(contenido)
+    return {"ok": True, "tamano": tamano}
+
+
+@app.delete("/api/cookies")
+def borrar_cookies() -> dict[str, object]:
+    """Elimina las cookies guardadas."""
+    cookies.delete()
     return {"ok": True}
 
 
