@@ -21,7 +21,7 @@
 | T09 | Cookies: Instagram y YouTube | ✅ confirmada | `feat/T09-cookies` |
 | T10 | Errores en español y actualización del motor | ✅ confirmada | `feat/T10-robustez` |
 | T11 | Seguridad y límites | ✅ confirmada | `feat/T11-seguridad` |
-| T12 | README, documentación y pulido | esperando validación | `docs/T12-readme` |
+| T12 | README, documentación y pulido | ✅ confirmada | `docs/T12-readme` |
 | T13 | Arranque invisible y acceso directo | ✅ confirmada | `feat/T13-acceso-directo` |
 | T14 | Instalable en Android | ✅ confirmada | `feat/T14-android` |
 | T15 | Vaciar el historial | ✅ confirmada | `feat/T15-limpiar-historial` |

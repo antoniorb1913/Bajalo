@@ -459,3 +459,26 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 5. **Fecha de creación:** 2026-12-09
 
 > **PR:** pendiente.
+
+## T12 — README, documentación y pulido
+
+1. **Nombre:** README, documentación y pulido
+
+2. **¿Qué hace y por qué?:** Escribe el `README.md` con lo que se espera de un README y no siempre
+   tiene: qué es, cómo se usa (para quien lo usa), requisitos e instalación (para quien lo monta),
+   dónde acaban los archivos, mantenimiento, estructura, cómo pasar las pruebas y aviso legal.
+   Además se actualizó la estructura del `AGENTS.md`, que seguía mostrando el proyecto de la tarea 3
+   y no mencionaba `tools/`, `ajustes.*` ni las guías de `docs/`. Y se hizo la revisión final: `ruff`
+   limpio, 29 pruebas en verde y los tres archivos JS con sintaxis válida.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `README.md` (líneas 1–114): la puerta de entrada al proyecto.
+   - `AGENTS.md` (apartado 3): estructura real del proyecto.
+   - `docs/acceso-remoto.md` y `docs/cookies.md`: las dos guías que enlaza el README.
+
+4. **Cómo comprobar que funciona:** abrir `README.md` y leerlo de arriba abajo. Al terminarlo hay que
+   saber qué hace la app, cómo arrancarla y qué hacer si deja de descargar, sin haber mirado código.
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** pendiente.
