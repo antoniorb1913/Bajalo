@@ -15,6 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
 DATA_DIR = BASE_DIR / "data"
 COOKIES_FILE = DATA_DIR / "cookies.txt"
+TOKEN_FILE = DATA_DIR / "token.txt"
 
 # Identificador de la carpeta "Descargas" en el registro de Windows.
 _DOWNLOADS_GUID = "{374DE290-123F-4565-9164-39C4925E467B}"

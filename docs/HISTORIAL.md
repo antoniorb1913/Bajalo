@@ -242,4 +242,38 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
+> **PR:** #7 — mergeada en `main` el 2026-12-09 (merge commit `123cc0d`).
+
+## T08 — Acceso desde fuera de casa
+
+1. **Nombre:** Acceso desde fuera de casa
+
+2. **¿Qué hace y por qué?:** Abre la app a internet sin dejarla abierta a cualquiera. La URL pública
+   la sirve **Tailscale Funnel** (`desktop-s22k5u6.tail6275cd.ts.net` → `127.0.0.1:8000`), y delante
+   hay una **puerta con clave**.
+   Tres decisiones sostienen esto:
+   **`Host` y no IP para saber si vienes de fuera**: con un túnel de por medio, el cliente siempre
+   parece local porque el túnel conecta desde `127.0.0.1`; el `Host` sí conserva el dominio público.
+   **La clave se cambia por una cookie y se limpia de la URL**: si se queda en la barra de
+   direcciones, acaba en el historial y en cualquier captura de pantalla.
+   **El archivo se borra del PC al entregarlo**: se usa una tarea de fondo que solo corre si la
+   respuesta se envió entera; si el móvil corta a medias, el archivo se queda para reintentar.
+   Se añadió `docs/acceso-remoto.md` con la guía completa.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/security.py` (líneas 42 y 89–153): `LOCAL_HOSTS`, detección de petición local, la clave y
+     la pantalla de acceso.
+   - `app/main.py` (líneas 28, 46–82 y 135–150): la puerta, la cookie y el borrado tras la entrega.
+   - `app/config.py` (línea 18): ruta de `data/token.txt`.
+   - `docs/acceso-remoto.md` (líneas 1–65): guía de uso, comandos y resolución de problemas.
+   - `AGENTS.md` (apartado 10, decisiones 10 y 11): la regla queda escrita.
+
+4. **Cómo comprobar que funciona:** entrar en `https://desktop-s22k5u6.tail6275cd.ts.net` desde el
+   móvil **con datos móviles**: sin la clave sale la pantalla "Acceso privado" (401); con el enlace
+   de `data/enlace.txt` entra directo y la guarda un año. Desde ahí se puede descargar, el archivo
+   llega a la carpeta Descargas del teléfono y **desaparece del PC**. En el propio PC la app no pide
+   nada.
+
+5. **Fecha de creación:** 2026-12-09
+
 > **PR:** pendiente.

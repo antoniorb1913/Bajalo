@@ -391,6 +391,13 @@ Una tarea solo está terminada cuando se cumple **todo** esto:
    descargar de YouTube por sí solo). Si la descarga se pidió desde el PC, el archivo se queda en la
    carpeta de Descargas. Si se pidió desde el móvil, se borra del PC en cuanto el móvil lo ha
    recibido entero. Si la entrega falla a medias, **no se borra**: queda para reintentar.
+10. **Puerta de acceso:** desde el propio ordenador no se pide clave. En cuanto se entra por un
+    dominio público, **todo** exige la clave, salvo la pantalla de acceso. La clave se genera sola
+    la primera vez y vive en `data/token.txt`. Se comprueba por cookie (un año) o por `?t=`, y en
+    ese caso se cambia por la cookie y se limpia la URL.
+11. **Cómo se distingue "dentro" de "fuera":** por la cabecera `Host`, nunca por la IP del cliente.
+    Con un túnel de por medio, el cliente siempre parece local porque el túnel conecta desde
+    127.0.0.1; el `Host` sí conserva el dominio público.
 
 ---
 
