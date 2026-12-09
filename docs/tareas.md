@@ -19,11 +19,13 @@
 | T07 | PWA instalable | ✅ confirmada | `feat/T07-pwa` |
 | T08 | Acceso desde fuera de casa | ✅ confirmada | `feat/T08-acceso-remoto` |
 | T09 | Cookies: Instagram y YouTube | pendiente | `feat/T09-cookies` |
-| T10 | Errores en español y actualización del motor | pendiente | `feat/T10-robustez` |
+| T10 | Errores en español y actualización del motor | ✅ confirmada | `feat/T10-robustez` |
 | T11 | Seguridad y límites | pendiente | `feat/T11-seguridad` |
 | T12 | README, documentación y pulido | pendiente | `docs/T12-readme` |
 | T13 | Arranque invisible y acceso directo | ✅ confirmada | `feat/T13-acceso-directo` |
 | T14 | Instalable en Android | ✅ confirmada | `feat/T14-android` |
+| T15 | Vaciar el historial | ✅ confirmada | `feat/T15-limpiar-historial` |
+| T16 | Aviso de descarga finalizada | ✅ confirmada | `feat/T16-aviso-fin` |
 
 ---
 
