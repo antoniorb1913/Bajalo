@@ -1,0 +1,166 @@
+"""Gestor de las descargas en curso.
+
+Cada descarga corre en un hilo propio y publica su estado en memoria. La interfaz
+lo consulta por HTTP: para una barra de progreso no hace falta WebSocket, y así
+funciona igual detrás de un túnel sin configurar nada.
+
+El estado vive en memoria a propósito: si el servidor se reinicia, las descargas
+en curso se pierden y la interfaz lo dirá. Los archivos ya descargados siguen en
+disco.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from app import downloader
+from app.errors import BajaloError
+
+# Un PC de casa no es un servidor: dos descargas a la vez es más que suficiente.
+MAX_CONCURRENT = 2
+
+
+@dataclass
+class Job:
+    id: str
+    url: str
+    quality: int | None
+    status: str = "queued"
+    percent: float = 0.0
+    speed: str | None = None
+    eta: int | None = None
+    stage: str = "En cola"
+    filename: str | None = None
+    error: str | None = None
+    created_at: float = field(default_factory=time.time)
+
+    def snapshot(self) -> dict[str, Any]:
+        """Lo que se envía a la interfaz. Nada de rutas internas del disco."""
+        return {
+            "id": self.id,
+            "status": self.status,
+            "percent": round(self.percent, 1),
+            "speed": self.speed,
+            "eta": self.eta,
+            "stage": self.stage,
+            "filename": self.filename,
+            "error": self.error,
+            "finished": self.status in {"done", "error"},
+        }
+
+
+_jobs: dict[str, Job] = {}
+_lock = threading.Lock()
+_executor = ThreadPoolExecutor(
+    max_workers=MAX_CONCURRENT, thread_name_prefix="descarga"
+)
+
+
+def create(url: str, quality: int | None) -> Job:
+    """Registra una descarga y la pone en marcha."""
+    job = Job(id=uuid.uuid4().hex[:12], url=url, quality=quality)
+    with _lock:
+        _jobs[job.id] = job
+    _executor.submit(_run, job)
+    return job
+
+
+def get(job_id: str) -> Job | None:
+    with _lock:
+        return _jobs.get(job_id)
+
+
+def _update(job: Job, **changes: Any) -> None:
+    with _lock:
+        for key, value in changes.items():
+            setattr(job, key, value)
+
+
+def format_speed(bytes_per_second: float | None) -> str | None:
+    """Velocidad en formato humano y en español ('14,3 MB/s').
+
+    No se usa el texto que prepara yt-dlp (`_speed_str`): trae códigos de color
+    de consola incrustados y en la página se ven como caracteres basura.
+    """
+    if not bytes_per_second or bytes_per_second <= 0:
+        return None
+
+    megabytes = bytes_per_second / (1024 * 1024)
+    if megabytes >= 1:
+        return f"{megabytes:.1f} MB/s".replace(".", ",")
+
+    kilobytes = bytes_per_second / 1024
+    if kilobytes >= 1:
+        return f"{kilobytes:.0f} KB/s"
+
+    return f"{bytes_per_second:.0f} B/s"
+
+
+def _on_progress(job: Job, data: dict[str, Any]) -> None:
+    """Se llama desde el hilo de descarga de yt-dlp."""
+    status = data.get("status")
+
+    if status == "downloading":
+        total = data.get("total_bytes") or data.get("total_bytes_estimate") or 0
+        downloaded = data.get("downloaded_bytes") or 0
+        percent = (downloaded / total * 100) if total else 0.0
+        info = data.get("info_dict") or {}
+        stage = (
+            "Descargando el audio…"
+            if info.get("vcodec") == "none"
+            else "Descargando el vídeo…"
+        )
+        _update(
+            job,
+            status="downloading",
+            stage=stage,
+            percent=percent,
+            speed=format_speed(data.get("speed")),
+            eta=data.get("eta"),
+        )
+    elif status == "finished":
+        _update(
+            job, percent=100.0, stage="Preparando el archivo…", speed=None, eta=None
+        )
+    elif status == "started":
+        # Hooks de postprocesado: aquí es donde ffmpeg une vídeo y audio.
+        _update(
+            job, stage="Uniendo vídeo y audio…", percent=100.0, speed=None, eta=None
+        )
+
+
+def _run(job: Job) -> None:
+    _update(job, status="downloading", stage="Conectando…")
+    try:
+        path = downloader.download_video(
+            job.url, job.quality, lambda data: _on_progress(job, data)
+        )
+    except BajaloError as exc:
+        _update(
+            job, status="error", stage="Error", error=exc.message, speed=None, eta=None
+        )
+        return
+    except Exception:  # noqa: BLE001 - red de seguridad: el usuario nunca ve un traceback
+        _update(
+            job,
+            status="error",
+            stage="Error",
+            error="No se ha podido descargar. Inténtalo otra vez.",
+            speed=None,
+            eta=None,
+        )
+        return
+
+    _update(job, status="done", stage="Listo", percent=100.0, filename=Path(path).name)
+
+
+def delete(job_id: str) -> None:
+    """Olvida un trabajo terminado. El archivo descargado no se toca."""
+    with _lock:
+        _jobs.pop(job_id, None)

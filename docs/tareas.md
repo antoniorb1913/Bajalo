@@ -12,7 +12,7 @@
 |---|---|---|---|
 | T01 | Esqueleto y arranque | ✅ confirmada | `feat/T01-esqueleto` |
 | T02 | Analizar enlace | ✅ confirmada | `feat/T02-analizar-enlace` |
-| T03 | Descargar vídeo MP4 | pendiente | `feat/T03-descargar-video` |
+| T03 | Descargar vídeo MP4 | ✅ confirmada | `feat/T03-descargar-video` |
 | T04 | Descargar audio MP3 | pendiente | `feat/T04-descargar-audio` |
 | T05 | Pantalla principal | pendiente | `feat/T05-pantalla-principal` |
 | T06 | Mis descargas y abrir carpeta | pendiente | `feat/T06-mis-descargas` |
@@ -83,6 +83,11 @@ se ve cómodo de usar con el dedo.
 
 **Qué se hace:** pantalla con las descargas hechas (nombre, tamaño, fecha), botón para volver a
 descargar el archivo al dispositivo, borrar, y "Abrir carpeta" en el PC. Aviso si queda poco espacio.
+
+**Ciclo de vida del archivo (decisión cerrada):** si la descarga se pidió desde el PC, el archivo se
+queda en `downloads/`. Si se pidió desde el móvil, se borra del PC **en cuanto el móvil lo ha
+recibido entero**, para no ocupar espacio. Si la entrega falla a medias, **no se borra**: se queda
+para poder reintentar sin volver a bajarlo de YouTube.
 
 **Criterio de aceptación:** descargas dos cosas, entras en "Mis descargas", las ves listadas y puedes
 borrar una.
