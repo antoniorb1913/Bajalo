@@ -100,6 +100,85 @@ h1 {
   line-height: 1.55;
 }
 
+/* --- Formulario --- */
+
+.formulario {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.formulario input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 2px solid var(--borde);
+  background: #fbfcfe;
+  color: var(--texto);
+}
+
+.formulario input:focus {
+  outline: none;
+  border-color: var(--primario);
+  box-shadow: 0 0 0 4px rgba(47, 91, 234, 0.15);
+}
+
+.boton {
+  font: inherit;
+  font-weight: 600;
+  padding: 16px 26px;
+  min-height: 56px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--primario);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.boton:hover {
+  background: #1e46c9;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* --- Resultado del análisis --- */
+
+.resultado {
+  margin-top: 28px;
+  text-align: left;
+}
+
+.resultado img {
+  width: 100%;
+  border-radius: 14px;
+  display: block;
+  margin-bottom: 16px;
+  background: var(--fondo);
+}
+
+.resultado h2 {
+  font-size: 1.15rem;
+  margin: 0 0 8px;
+}
+
+.resultado p {
+  margin: 0 0 6px;
+  color: var(--texto-suave);
+}
+
+.error {
+  color: #b42318;
+  font-weight: 600;
+}
+
 .pie {
   display: flex;
   justify-content: space-between;

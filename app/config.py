@@ -15,6 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
 DOWNLOADS_DIR = BASE_DIR / "downloads"
 DATA_DIR = BASE_DIR / "data"
+COOKIES_FILE = DATA_DIR / "cookies.txt"
 
 # --- Identidad ---------------------------------------------------------------
 
