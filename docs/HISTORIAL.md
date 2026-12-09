@@ -211,4 +211,35 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
+> **PR:** #6 — mergeada en `main` el 2026-12-09 (merge commit `ffc24eb`).
+
+## T07 — PWA instalable
+
+1. **Nombre:** PWA instalable
+
+2. **¿Qué hace y por qué?:** Convierte la web en una aplicación que se instala en la pantalla de
+   inicio, sin pasar por ninguna tienda. Tres piezas: el **manifest** (nombre, colores, `standalone`
+   e iconos, incluido uno *maskable* para que Android no recorte el dibujo), un **service worker** y
+   los **iconos PNG**.
+   El service worker usa **red primero y caché solo si falla**. Con caché primero, una actualización
+   se quedaría pegada en el móvil durante días, y depurar eso es un infierno. Aquí el objetivo no es
+   funcionar sin internet (sin servidor no hay nada que descargar), sino que Chrome considere la app
+   instalable y arranque al instante.
+   Los iconos se generan con `tools/make_icons.py`, que dibuja y codifica el PNG **sin dependencias
+   externas**: añadir Pillow solo para tres imágenes no se justificaba.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `web/manifest.webmanifest` (líneas 1–33): identidad, colores y los tres iconos.
+   - `web/sw.js` (líneas 17–54): instalación, activación y estrategia de red.
+   - `tools/make_icons.py` (líneas 1–141): generación de los PNG sin dependencias.
+   - `web/index.html` (líneas 9–11): referencia al manifest y a los iconos.
+   - `web/app.js` (líneas 330–338): registro del service worker.
+
+4. **Cómo comprobar que funciona:** abrir `http://127.0.0.1:8000/` y usar el icono de instalar de la
+   barra de direcciones (o menú ⋮ → "Instalar Bájalo"). Se abre en **una ventana propia, sin barra de
+   direcciones**, con el icono azul, y queda instalada (la barra muestra "Desinstalar"). En
+   **F12 → Application** aparecen el manifest y el service worker activos.
+
+5. **Fecha de creación:** 2026-12-09
+
 > **PR:** pendiente.
