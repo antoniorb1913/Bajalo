@@ -263,7 +263,10 @@ const espacio = document.getElementById("espacio");
 // "Abrir carpeta" solo tiene sentido si el servidor y el usuario son el mismo
 // ordenador; desde el móvil no habría nada que abrir.
 const esLocal = ["127.0.0.1", "localhost", "::1"].includes(location.hostname);
-if (esLocal) abrirCarpeta.hidden = false;
+if (esLocal) {
+  abrirCarpeta.hidden = false;
+  document.getElementById("enlace-ajustes").hidden = false;
+}
 
 function tamano(bytes) {
   if (!bytes) return "tamaño desconocido";

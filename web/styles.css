@@ -350,11 +350,18 @@ body {
 
 .pie {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 0 6px;
   color: var(--texto-suave);
   font-size: 0.82rem;
+}
+
+.ajustes-titulo {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
 }
 
 .pie a {

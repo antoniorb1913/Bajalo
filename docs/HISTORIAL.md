@@ -356,7 +356,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
-> **PR:** pendiente.
+> **PR:** #10 — mergeada en `main` el 2026-12-09 (merge commit `a926802`).
 
 ## T15 — Vaciar el historial
 
@@ -378,7 +378,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
-> **PR:** pendiente.
+> **PR:** #10 — mergeada en `main` el 2026-12-09 (merge commit `a926802`).
 
 ## T16 — Aviso de descarga finalizada
 
@@ -397,6 +397,64 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 4. **Cómo comprobar que funciona:** descargar algo y, al terminar, ver la caja verde con
    **"✓ Descarga finalizada"** y el nombre del archivo. Desaparece al empezar otra descarga o al
    borrar el enlace del campo.
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** #10 — mergeada en `main` el 2026-12-09 (merge commit `a926802`).
+
+## T09 — Cookies: Instagram y YouTube
+
+1. **Nombre:** Cookies: Instagram y YouTube
+
+2. **¿Qué hace y por qué?:** Permite cargar un `cookies.txt` exportado del navegador para que el
+   motor descargue contenido que exige sesión iniciada (la mayoría de Instagram, y algunos vídeos de
+   YouTube). No se guardan credenciales: se guarda la llave de una sesión que ya existe en el
+   navegador, y la app nunca inicia sesión por su cuenta.
+   El archivo se valida (formato Netscape, tope de 5 MB), se guarda en `data/cookies.txt` con permisos
+   de solo el dueño y **no se sirve nunca por HTTP**. La subida va en una página aparte, `/ajustes`,
+   cuyo enlace solo aparece cuando se entra desde el propio PC.
+   **Decisión de uso:** queda vacío por defecto. Los reels públicos ya funcionan sin cookies, así que
+   activarlo es una decisión puntual para cuando Instagram cierre la puerta, no una mejora general.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/cookies.py` (líneas 24–65): estado, guardado validado y borrado.
+   - `app/main.py` (líneas 174–197): `/api/cookies` (GET, POST y DELETE).
+   - `web/ajustes.html` (líneas 1–41) y `web/ajustes.js` (líneas 1–88): la página de ajustes.
+   - `docs/cookies.md` (líneas 1–46): cómo exportarlas y qué esperar.
+
+4. **Cómo comprobar que funciona:** abrir `/ajustes.html` desde el PC, elegir un `cookies.txt` y
+   subirlo: debe responder *"Cookies cargadas (X KB), del ... "*. Un archivo que no sea un
+   `cookies.txt` se rechaza con *"Ese archivo no parece un cookies.txt"*. El botón "Borrar cookies"
+   deja el estado en *"No hay cookies cargadas"*.
+   *(La prueba con un enlace real de Instagram queda pendiente: se decidió no activarlas hasta que
+   haga falta.)*
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** pendiente.
+
+## T11 — Seguridad y límites
+
+1. **Nombre:** Seguridad y límites
+
+2. **¿Qué hace y por qué?:** Cierra lo que quedaba abierto de la exposición a internet.
+   **Cabeceras de seguridad** en todas las respuestas (CSP, `nosniff`, `DENY`, `Referrer-Policy`). La
+   CSP deja pasar solo los archivos propios y las miniaturas de los vídeos: nada de scripts de fuera.
+   **Límite de intentos fallidos** con la clave: 10 por cuarto de hora y por IP real, después 429.
+   **29 pruebas automáticas** de la validación de enlaces, la lista blanca de archivos públicos y el
+   propio límite.
+   Fallo encontrado al probarlo: detrás del túnel **todos los clientes parecen `127.0.0.1`**, así que
+   un límite "por IP" a secas habría permitido que un desconocido bloqueara la app para todos. Se
+   arregló leyendo `X-Forwarded-For`, que es donde Tailscale pone la IP real.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/limits.py` (líneas 1–48): ventana de fallos por IP.
+   - `app/main.py` (líneas 46–120): la puerta con el límite y las cabeceras de seguridad.
+   - `tests/test_security.py` (líneas 1–99): las 29 pruebas.
+
+4. **Cómo comprobar que funciona:** la app se usa igual que antes (miniatura, descarga, aviso de fin).
+   En **F12 → Network → la petición de `/`** aparecen las cabeceras. Probando con IPs falsas en
+   `X-Forwarded-For`: a partir del intento 11 responde 429, y otra IP distinta sigue recibiendo 401.
 
 5. **Fecha de creación:** 2026-12-09
 

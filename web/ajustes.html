@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f5bea">
+  <title>Ajustes — Bájalo</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="pantalla">
+    <header class="cabecera">
+      <div class="marca">
+        <h1>Ajustes</h1>
+      </div>
+      <p class="lema">Solo hay que tocar esto si Instagram o YouTube piden iniciar sesión.</p>
+    </header>
+
+    <section class="tarjeta">
+      <h2 class="ajustes-titulo">Cookies de sesión</h2>
+      <p id="estado-cookies" class="estado-texto">Comprobando…</p>
+
+      <label class="etiqueta" for="archivo">Subir un cookies.txt</label>
+      <input id="archivo" class="selector" type="file" accept=".txt,text/plain">
+      <button id="subir" class="boton boton-principal" type="button">Subir cookies</button>
+      <button id="borrar" class="boton boton-secundario" type="button" hidden>
+        Borrar cookies
+      </button>
+
+      <p id="pista-cookies" class="pista"></p>
+    </section>
+
+    <footer class="pie">
+      <a href="/">Volver</a>
+      <span>Uso personal</span>
+    </footer>
+  </main>
+
+  <script src="/ajustes.js" type="module"></script>
+</body>
+</html>

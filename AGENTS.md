@@ -114,7 +114,8 @@ cuando ffmpeg trabaja. Es un proceso ligero que puede quedarse encendido todo el
 /
 ├── AGENTS.md                  ← este documento
 ├── README.md                  ← qué es, cómo se instala, cómo se usa
-├── requirements.txt           ← dependencias con versiones fijadas
+├── requirements.txt           ← dependencias de ejecución, con versiones fijadas
+├── requirements-dev.txt       ← pruebas y lint (solo desarrollo)
 ├── instalar.bat               ← instalación de primera vez (doble clic)
 ├── iniciar.bat                ← arranque del día a día (doble clic)
 ├── run.py                     ← arranque real: espera al puerto y abre el navegador
@@ -125,27 +126,37 @@ cuando ffmpeg trabaja. Es un proceso ligero que puede quedarse encendido todo el
 │   ├── main.py                ← aplicación FastAPI y rutas HTTP
 │   ├── config.py              ← rutas, constantes y ajustes
 │   ├── downloader.py          ← única capa que habla con yt-dlp
-│   ├── jobs.py                ← gestor de descargas en curso (cola, progreso, cancelación)
-│   ├── security.py            ← validación de enlaces, token de acceso, cabeceras
-│   ├── errors.py              ← errores propios traducidos a mensajes en español
-│   └── storage.py             ← historial en JSON y gestión de la carpeta de descargas
+│   ├── jobs.py                ← gestor de descargas en curso
+│   ├── engine.py              ← versión y actualización del motor
+│   ├── security.py            ← validación de enlaces y clave de acceso
+│   ├── limits.py              ← límite de intentos fallidos
+│   ├── cookies.py             ← cookies de sesión (Instagram/YouTube)
+│   ├── errors.py              ← errores traducidos a mensajes en español
+│   └── storage.py             ← historial de descargas
 │
 ├── web/                       ← frontend
-│   ├── index.html
-│   ├── styles.css
+│   ├── index.html             ← pantalla principal
 │   ├── app.js
-│   ├── manifest.webmanifest
+│   ├── ajustes.html           ← cookies (el enlace solo aparece en el PC)
+│   ├── ajustes.js
+│   ├── styles.css
+│   ├── manifest.webmanifest   ← PWA
 │   ├── sw.js
 │   └── icons/
 │
-├── tests/                     ← pruebas automáticas
+├── tests/                     ← pruebas automáticas (pytest)
+│
+├── tools/
+│   └── make_icons.py          ← genera los iconos sin dependencias
 │
 ├── docs/
 │   ├── tareas.md              ← listado y estado de todas las tareas
-│   └── HISTORIAL.md           ← registro detallado de lo confirmado
+│   ├── HISTORIAL.md           ← registro detallado de lo confirmado
+│   ├── acceso-remoto.md       ← túnel, clave y cómo dárselo a otra persona
+│   └── cookies.md             ← exportar y cargar cookies
 │
-├── downloads/                 ← aquí caen los archivos (ignorado por git)
-└── data/                      ← historial y cookies (ignorado por git)
+├── downloads/                 ← almacén temporal de reserva (ignorado por git)
+└── data/                      ← historial, clave y cookies (ignorado por git)
 ```
 
 **Reglas de arquitectura:**
