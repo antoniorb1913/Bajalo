@@ -276,4 +276,57 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
+> **PR:** #8 — mergeada en `main` el 2026-12-09 (merge commit `8f40f80`).
+
+## T13 — Arranque invisible y acceso directo
+
+1. **Nombre:** Arranque invisible y acceso directo
+
+2. **¿Qué hace y por qué?:** Hace que la app esté siempre lista sin que nadie abra una consola.
+   Tres piezas: los dos accesos directos (`Bájalo` en el escritorio, que arranca el servidor si hace
+   falta y abre la app; `Bájalo (servidor)` en el Autoarranque de Windows, con `--no-browser` para no
+   abrir pestañas en cada inicio de sesión), el **icono `.ico`** generado por el mismo script que los
+   PNG, y el arreglo de un fallo que apareció al probarlo: **con `pythonw` no hay consola, así que
+   `sys.stdout` y `sys.stderr` son `None` y el servidor moría nada más arrancar**. Ahora la salida va
+   a `data/servidor.log`, que además sirve para diagnosticar.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `run.py` (líneas 61–117): `_preparar_salida()`, `--no-browser` y el arranque.
+   - `tools/make_icons.py` (líneas 132–163): generación del `.ico` sin dependencias.
+   - Los accesos directos no viven en el repositorio: son de Windows
+     (`%USERPROFILE%\Desktop` y `%APPDATA%\...\Startup`).
+
+4. **Cómo comprobar que funciona:** doble clic en **"Bájalo"** del escritorio: se abre el navegador
+   con la app y **no aparece ninguna ventana negra**. Después, reiniciar el PC: tras iniciar sesión,
+   sin tocar nada, el enlace del móvil sigue funcionando porque el servidor ha arrancado solo.
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** pendiente.
+
+## T14 — Instalable en Android
+
+1. **Nombre:** Instalable en Android
+
+2. **¿Qué hace y por qué?:** Chrome solo considera instalable una web si puede leer el manifest y
+   registrar el service worker. Con la puerta de la clave, esas peticiones también pedían la clave y,
+   cuando una fallaba, el service worker no se instalaba y Chrome dejaba de ofrecer "Instalar",
+   quedándose solo el acceso directo.
+   Se separaron las aguas: **manifest, service worker, CSS, JS de interfaz e iconos se sirven sin
+   clave** (no hay nada sensible ahí) y todo lo demás (`/` y `/api/*`) sigue protegido. Además se
+   cambió `cache.addAll` por `allSettled` en `sw.js`, para que una descarga fallida no tumbe la
+   instalación del service worker.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/security.py` (líneas 104–117): `is_public_path()` con la lista blanca.
+   - `app/main.py` (líneas 46–82): la puerta consulta esa lista.
+   - `web/sw.js` (líneas 17–31): instalación tolerante a fallos.
+
+4. **Cómo comprobar que funciona:** en Chrome del móvil, abrir el enlace y usar **⋮ → "Instalar
+   aplicación"**. Debe ofrecer instalar (no solo acceso directo) y, al aceptar, abrirse en ventana
+   propia con el icono de la flecha. Si antes se había intentado, hay que borrar los datos del sitio
+   para que Chrome olvide el service worker fallido.
+
+5. **Fecha de creación:** 2026-12-09
+
 > **PR:** pendiente.

@@ -22,7 +22,8 @@
 | T10 | Errores en español y actualización del motor | pendiente | `feat/T10-robustez` |
 | T11 | Seguridad y límites | pendiente | `feat/T11-seguridad` |
 | T12 | README, documentación y pulido | pendiente | `docs/T12-readme` |
-| T13 | Arranque invisible y acceso directo | pendiente | `feat/T13-acceso-directo` |
+| T13 | Arranque invisible y acceso directo | ✅ confirmada | `feat/T13-acceso-directo` |
+| T14 | Instalable en Android | ✅ confirmada | `feat/T14-android` |
 
 ---
 
