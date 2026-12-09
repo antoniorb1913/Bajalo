@@ -19,6 +19,10 @@ from app.errors import ContentUnavailableError, MotorError, translate
 # Un enlace que tarda más de esto en resolverse se considera caído.
 SOCKET_TIMEOUT = 20
 
+# Calidad del MP3. 192 kbps es el punto dulce: se nota poco la diferencia con
+# 320 y ocupa casi la mitad.
+AUDIO_BITRATE = "192"
+
 ProgressCallback = Callable[[dict[str, Any]], None]
 
 
@@ -75,21 +79,55 @@ def download_video(
     url: str, max_height: int | None, on_progress: ProgressCallback
 ) -> Path:
     """Descarga el vídeo en MP4 y devuelve la ruta del archivo final."""
-    config.DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
-
     # La calidad va en el nombre para que dos calidades del mismo vídeo no se
     # pisen: sin esto, bajar 720p después de 144p se saltaba la descarga porque
     # el archivo "ya existía".
     suffix = f" {max_height}p" if max_height else ""
-
-    options = _base_options()
-    options.update(
+    info = _run_download(
+        url,
         {
             "format": _video_format(max_height),
             "outtmpl": str(
                 config.DOWNLOADS_DIR / f"%(title).140B [%(id)s]{suffix}.%(ext)s"
             ),
             "merge_output_format": "mp4",
+        },
+        on_progress,
+    )
+    return _output_path(info, fallback_ext="mp4")
+
+
+def download_audio(url: str, on_progress: ProgressCallback) -> Path:
+    """Descarga solo el audio y lo convierte a MP3."""
+    info = _run_download(
+        url,
+        {
+            "format": "bestaudio/best",
+            "outtmpl": str(config.DOWNLOADS_DIR / "%(title).150B [%(id)s].%(ext)s"),
+            "postprocessors": [
+                {
+                    "key": "FFmpegExtractAudio",
+                    "preferredcodec": "mp3",
+                    "preferredquality": AUDIO_BITRATE,
+                }
+            ],
+        },
+        on_progress,
+    )
+    return _output_path(info, fallback_ext="mp3")
+
+
+def _run_download(
+    url: str,
+    extra_options: dict[str, Any],
+    on_progress: ProgressCallback,
+) -> dict[str, Any]:
+    """Parte común de toda descarga: opciones fijas, ejecución y errores."""
+    config.DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
+
+    options = _base_options()
+    options.update(
+        {
             "windowsfilenames": True,
             "progress_hooks": [on_progress],
             "postprocessor_hooks": [on_progress],
@@ -101,6 +139,7 @@ def download_video(
             "overwrites": False,
         }
     )
+    options.update(extra_options)
 
     try:
         with yt_dlp.YoutubeDL(options) as ydl:
@@ -109,15 +148,33 @@ def download_video(
         raise translate(exc) from exc
 
     if not isinstance(info, dict):
-        raise ContentUnavailableError("No se ha podido descargar ese vídeo.")
-    return _output_path(info)
+        raise ContentUnavailableError("No se ha podido descargar. Inténtalo otra vez.")
+    return info
 
 
-def _output_path(info: dict[str, Any]) -> Path:
-    for item in info.get("requested_downloads") or []:
-        filepath = item.get("filepath")
-        if filepath:
-            return Path(filepath)
+def _output_path(info: dict[str, Any], fallback_ext: str | None = None) -> Path:
+    """Ruta del archivo final.
+
+    Tras un postprocesado (unir vídeo y audio, o convertir a MP3) el motor cambia
+    el archivo de sitio y no siempre actualiza la ruta, así que se prueba también
+    con la extensión de destino.
+    """
+    candidates = [info.get("filepath")]
+    candidates += [
+        item.get("filepath") for item in info.get("requested_downloads") or []
+    ]
+
+    for filepath in candidates:
+        if not filepath:
+            continue
+        path = Path(filepath)
+        if path.is_file():
+            return path
+        if fallback_ext:
+            with_ext = path.with_suffix(f".{fallback_ext}")
+            if with_ext.is_file():
+                return with_ext
+
     raise MotorError("La descarga ha terminado pero no se encuentra el archivo.")
 
 

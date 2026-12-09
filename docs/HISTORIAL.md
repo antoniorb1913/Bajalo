@@ -81,7 +81,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
-> **PR:** pendiente.
+> **PR:** #2 — mergeada en `main` el 2026-12-09 (merge commit `be90cd6`).
 
 ## T03 — Descargar vídeo MP4
 
@@ -111,6 +111,39 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
    vídeo**. La barra avanza y el texto pasa de *"Descargando el vídeo…"* a *"Descargando el audio…"*,
    *"Uniendo vídeo y audio…"* y **"Guardado: ... 720p.mp4"**. El archivo queda en `downloads/` con la
    calidad en el nombre, se ve y suena.
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** #3 — mergeada en `main` el 2026-12-09 (merge commit `e9bb011`).
+
+## T04 — Descargar audio MP3
+
+1. **Nombre:** Descargar audio MP3
+
+2. **¿Qué hace y por qué?:** Añade el modo audio: mismo enlace, se pide solo la pista de sonido y
+   se convierte a MP3 a 192 kbps con ffmpeg (a 320 apenas se nota en un móvil y ocupa casi el
+   doble). La API y el estado del trabajo llevan ahora `mode` (`video` o `audio`), y el jugo común
+   de las dos descargas se movió a `_run_download()`: había nueve opciones idénticas duplicadas y
+   eso, tarde o temprano, se desincroniza.
+   Además se arregló **dónde se guardan los archivos**: se daba por hecho `~/Downloads`, pero en
+   este equipo Windows tiene la carpeta Descargas movida a otra unidad y con otro nombre
+   (`D:\Users\MSI-PC\Download`, en singular). Ahora se consulta el registro y se usa la carpeta real,
+   con `~/Downloads` como reserva.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/downloader.py` (líneas 24 y 100–180): `AUDIO_BITRATE`, `download_audio()`,
+     `_run_download()` compartido y `_output_path()` con extensión de reserva.
+   - `app/jobs.py` (líneas 28–173): tipo `Mode`, `Job` con `mode`, `create()` y `_run()` que elige.
+   - `app/main.py` (líneas 40–106): `DownloadRequest` con `mode` y `start_download()`.
+   - `app/config.py` (líneas 20–78): `_windows_downloads_folder()` y `_default_downloads_dir()`.
+   - `web/probar.html` (líneas 1–56) y `web/probar.js` (líneas 1–216): selector Vídeo / Solo audio.
+   - `web/styles.css` (líneas 182–303): botones de modo y barra de progreso.
+
+4. **Cómo comprobar que funciona:** en `http://127.0.0.1:8000/probar.html`, pegar
+   `https://www.youtube.com/watch?v=aqz-KE-bpKQ`, pulsar **Analizar**, elegir **"Solo audio"** (el
+   desplegable de calidad debe desaparecer y el botón cambiar a "Descargar audio") y descargar. Al
+   terminar aparece **"Guardado: ... .mp3"** y el archivo está en la carpeta Descargas real de
+   Windows, suena y dura 10:35.
 
 5. **Fecha de creación:** 2026-12-09
 

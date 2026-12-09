@@ -11,7 +11,7 @@
   <main class="pantalla">
     <section class="tarjeta">
       <h1>Probar un enlace</h1>
-      <p class="lema">Página de pruebas de T02 y T03. Desaparece en T05.</p>
+      <p class="lema">Página de pruebas de T02 a T04. Desaparece en T05.</p>
 
       <form id="form" class="formulario">
         <label class="oculto" for="url">Enlace del vídeo</label>
@@ -23,8 +23,15 @@
       <div id="resultado" class="resultado" hidden></div>
 
       <section id="descarga" class="descarga" hidden>
-        <label class="etiqueta" for="calidad">Calidad</label>
-        <select id="calidad" class="selector"></select>
+        <div class="modos" role="group" aria-label="Qué quieres descargar">
+          <button type="button" class="modo modo-activo" data-modo="video">Vídeo</button>
+          <button type="button" class="modo" data-modo="audio">Solo audio</button>
+        </div>
+
+        <div id="bloque-calidad">
+          <label class="etiqueta" for="calidad">Calidad</label>
+          <select id="calidad" class="selector"></select>
+        </div>
 
         <button id="bajar" class="boton boton-ancho" type="button">Descargar vídeo</button>
 

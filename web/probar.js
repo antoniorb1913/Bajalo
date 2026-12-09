@@ -1,4 +1,4 @@
-// Página de pruebas de T02 y T03: analiza un enlace y lo descarga con progreso.
+// Página de pruebas de T02 a T04: analiza un enlace y lo descarga (vídeo o audio).
 // Todo se construye con nodos del DOM, nunca con innerHTML: los títulos de los
 // vídeos son texto de terceros y no deben poder inyectar HTML.
 
@@ -6,14 +6,34 @@ const form = document.getElementById("form");
 const input = document.getElementById("url");
 const box = document.getElementById("resultado");
 const bloqueDescarga = document.getElementById("descarga");
+const bloqueCalidad = document.getElementById("bloque-calidad");
 const selector = document.getElementById("calidad");
 const botonBajar = document.getElementById("bajar");
+const botonesModo = document.querySelectorAll(".modo");
 const progreso = document.getElementById("progreso");
 const relleno = document.getElementById("relleno");
 const barra = document.getElementById("barra");
 const estado = document.getElementById("estado");
 
 let enlaceActual = "";
+let modo = "video";
+
+function textoBoton() {
+  return modo === "audio" ? "Descargar audio" : "Descargar vídeo";
+}
+
+function aplicarModo(nuevo) {
+  modo = nuevo;
+  for (const boton of botonesModo) {
+    boton.classList.toggle("modo-activo", boton.dataset.modo === modo);
+  }
+  bloqueCalidad.hidden = modo !== "video";
+  botonBajar.textContent = textoBoton();
+}
+
+for (const boton of botonesModo) {
+  boton.addEventListener("click", () => aplicarModo(boton.dataset.modo));
+}
 
 function parrafo(texto, clase) {
   const p = document.createElement("p");
@@ -67,7 +87,7 @@ function mostrarInfo(datos, enlace) {
   bloqueDescarga.hidden = false;
   progreso.hidden = true;
   botonBajar.disabled = false;
-  botonBajar.textContent = "Descargar vídeo";
+  aplicarModo(modo);
 }
 
 function mostrarError(mensaje) {
@@ -85,7 +105,7 @@ function pintarProgreso(datos) {
     estado.textContent = datos.error ?? "No se ha podido descargar.";
     estado.className = "estado-texto error";
     botonBajar.disabled = false;
-    botonBajar.textContent = "Reintentar";
+    botonBajar.textContent = textoBoton();
     return;
   }
 
@@ -169,14 +189,13 @@ botonBajar.addEventListener("click", async () => {
   estado.textContent = "Empezando…";
   estado.className = "estado-texto";
 
+  const calidad = modo === "video" && selector.value ? Number(selector.value) : null;
+
   try {
     const respuesta = await fetch("/api/download", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        url: enlaceActual,
-        quality: selector.value ? Number(selector.value) : null,
-      }),
+      body: JSON.stringify({ url: enlaceActual, mode: modo, quality: calidad }),
     });
     const datos = await respuesta.json();
 
@@ -184,7 +203,7 @@ botonBajar.addEventListener("click", async () => {
       estado.textContent = datos.error ?? "No se ha podido empezar la descarga.";
       estado.className = "estado-texto error";
       botonBajar.disabled = false;
-      botonBajar.textContent = "Descargar vídeo";
+      botonBajar.textContent = textoBoton();
       return;
     }
     seguir(datos.job_id);
@@ -192,5 +211,6 @@ botonBajar.addEventListener("click", async () => {
     estado.textContent = "No se ha podido conectar con el servidor.";
     estado.className = "estado-texto error";
     botonBajar.disabled = false;
+    botonBajar.textContent = textoBoton();
   }
 });
