@@ -378,6 +378,10 @@ Una tarea solo está terminada cuando se cumple **todo** esto:
 7. **Dónde se guardan los archivos:** `downloads/` dentro del proyecto, con botón "Abrir carpeta"
    en PC y una pantalla "Mis descargas" en el móvil.
 8. **Instagram:** cookies exportadas una vez por el usuario, con guía paso a paso.
+9. **Ciclo de vida del archivo:** el servidor siempre baja el vídeo primero (el móvil no puede
+   descargar de YouTube por sí solo). Si la descarga se pidió desde el PC, el archivo se queda en
+   `downloads/`. Si se pidió desde el móvil, se borra del PC en cuanto el móvil lo ha recibido
+   entero. Si la entrega falla a medias, **no se borra**: queda para reintentar.
 
 ---
 

@@ -45,6 +45,11 @@ class MotorError(BajaloError):
 # El orden importa: lo específico va antes que lo genérico.
 _HINTS: tuple[tuple[tuple[str, ...], str, type[BajaloError]], ...] = (
     (
+        ("does not pass filter",),
+        "Esto es un directo. Espera a que termine para descargarlo.",
+        ContentUnavailableError,
+    ),
+    (
         ("private video", "this video is private", "contenido privado"),
         "Ese contenido es privado y no se puede descargar.",
         ContentUnavailableError,

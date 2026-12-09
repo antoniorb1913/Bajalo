@@ -82,3 +82,36 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 5. **Fecha de creación:** 2026-12-09
 
 > **PR:** pendiente.
+
+## T03 — Descargar vídeo MP4
+
+1. **Nombre:** Descargar vídeo MP4
+
+2. **¿Qué hace y por qué?:** Descarga de verdad, en MP4, con progreso en tiempo real. `jobs.py`
+   gestiona cada descarga en un hilo (máximo dos a la vez) y guarda su estado en memoria, que la
+   interfaz consulta por HTTP cada 600 ms; no se usa WebSocket a propósito, porque así funciona
+   igual detrás de un túnel HTTPS sin configurar nada más. `downloader.download_video()` elige el
+   formato, descarga, une vídeo y audio con ffmpeg y devuelve la ruta final.
+   Tres decisiones que se tomaron aquí: **H.264 antes que AV1**, porque YouTube sirve AV1 y un móvil
+   antiguo puede no reproducirlo; **la calidad va en el nombre del archivo**, porque si no, bajar
+   720p después de 144p se saltaba por "ya descargado"; y **la velocidad se formatea en `jobs.py`**,
+   porque el texto que da yt-dlp trae códigos de color de consola que se veían como basura en la
+   página. Los directos se rechazan antes de empezar con un filtro del motor.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `app/jobs.py` (líneas 30–166): estado de cada descarga, hilos, progreso y formateo de velocidad.
+   - `app/downloader.py` (líneas 41–122): `_video_format()`, `download_video()` y `_output_path()`.
+   - `app/main.py` (líneas 39–102): `DownloadRequest` y las rutas de descarga, estado y entrega.
+   - `web/probar.html` (líneas 1–49) y `web/probar.js` (líneas 1–196): barra de progreso y descarga
+     automática en móvil.
+   - `web/styles.css` (líneas 182–273): barra de progreso y selector de calidad.
+
+4. **Cómo comprobar que funciona:** en `http://127.0.0.1:8000/probar.html`, pegar
+   `https://www.youtube.com/watch?v=aqz-KE-bpKQ`, pulsar **Analizar**, elegir **720p** y **Descargar
+   vídeo**. La barra avanza y el texto pasa de *"Descargando el vídeo…"* a *"Descargando el audio…"*,
+   *"Uniendo vídeo y audio…"* y **"Guardado: ... 720p.mp4"**. El archivo queda en `downloads/` con la
+   calidad en el nombre, se ve y suena.
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** pendiente.
