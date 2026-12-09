@@ -101,6 +101,20 @@ def is_local_request(request: Request) -> bool:
     return host_of(request) in LOCAL_HOSTS
 
 
+def is_public_path(path: str) -> bool:
+    """Archivos que se sirven sin clave.
+
+    Son los que Chrome necesita para decidir si la app es instalable y para
+    instalar el service worker: si esas descargas se topan con la pantalla de
+    acceso, el service worker no se registra y la app deja de ser instalable.
+    No hay nada sensible: es el manifest, el service worker, el CSS, el JS de la
+    interfaz y los iconos.
+    """
+    if path in {"/manifest.webmanifest", "/sw.js", "/styles.css", "/app.js"}:
+        return True
+    return path.startswith("/icons/")
+
+
 def access_token() -> str:
     """Clave de acceso: de `BAJALO_TOKEN` o generada la primera vez."""
     from_env = os.getenv("BAJALO_TOKEN")
