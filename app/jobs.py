@@ -6,7 +6,7 @@ funciona igual detrás de un túnel sin configurar nada.
 
 El estado vive en memoria a propósito: si el servidor se reinicia, las descargas
 en curso se pierden y la interfaz lo dirá. Los archivos ya descargados siguen en
-disco.
+disco y quedan apuntados en el historial.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
-from app import downloader
+from app import downloader, storage
 from app.errors import BajaloError
 
 # Un PC de casa no es un servidor: dos descargas a la vez es más que suficiente.
@@ -33,6 +33,7 @@ class Job:
     id: str
     url: str
     mode: Mode
+    platform: str
     quality: int | None
     status: str = "queued"
     percent: float = 0.0
@@ -66,9 +67,15 @@ _executor = ThreadPoolExecutor(
 )
 
 
-def create(url: str, quality: int | None, mode: Mode = "video") -> Job:
+def create(url: str, platform: str, quality: int | None, mode: Mode = "video") -> Job:
     """Registra una descarga y la pone en marcha."""
-    job = Job(id=uuid.uuid4().hex[:12], url=url, mode=mode, quality=quality)
+    job = Job(
+        id=uuid.uuid4().hex[:12],
+        url=url,
+        mode=mode,
+        platform=platform,
+        quality=quality,
+    )
     with _lock:
         _jobs[job.id] = job
     _executor.submit(_run, job)
@@ -164,7 +171,14 @@ def _run(job: Job) -> None:
         )
         return
 
-    _update(job, status="done", stage="Listo", percent=100.0, filename=Path(path).name)
+    filename = Path(path).name
+    try:
+        size = Path(path).stat().st_size
+    except OSError:
+        size = 0
+    storage.add(filename=filename, size=size, mode=job.mode, platform=job.platform)
+
+    _update(job, status="done", stage="Listo", percent=100.0, filename=filename)
 
 
 def delete(job_id: str) -> None:

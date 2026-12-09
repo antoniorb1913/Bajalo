@@ -253,6 +253,80 @@ body {
   font-weight: 600;
 }
 
+/* --- Historial --- */
+
+.historial {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  padding: 18px 20px;
+}
+
+.historial-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.historial-cabecera h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.boton-enlace {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primario);
+  background: none;
+  border: 0;
+  padding: 8px 4px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.historial-lista {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.historial-lista li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.historial-lista li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.historial-nombre {
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historial-meta {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.espacio {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
 /* --- Pie --- */
 
 .pie {

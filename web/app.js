@@ -176,6 +176,7 @@ async function seguir(jobId) {
     }
     ocupado = false;
     habilitar(true);
+    cargarHistorial();
   } catch {
     ocupado = false;
     habilitar(true);
@@ -247,3 +248,81 @@ form.addEventListener("submit", (evento) => {
 
 bajarVideo.addEventListener("click", () => descargar("video"));
 bajarAudio.addEventListener("click", () => descargar("audio"));
+
+// --- Historial -------------------------------------------------------------
+
+const historial = document.getElementById("historial");
+const historialLista = document.getElementById("historial-lista");
+const abrirCarpeta = document.getElementById("abrir-carpeta");
+const espacio = document.getElementById("espacio");
+
+// "Abrir carpeta" solo tiene sentido si el servidor y el usuario son el mismo
+// ordenador; desde el móvil no habría nada que abrir.
+const esLocal = ["127.0.0.1", "localhost", "::1"].includes(location.hostname);
+if (esLocal) abrirCarpeta.hidden = false;
+
+function tamano(bytes) {
+  if (!bytes) return "tamaño desconocido";
+  const mb = bytes / (1024 * 1024);
+  return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb.toFixed(1)} MB`;
+}
+
+function fechaCorta(iso) {
+  const fecha = new Date(iso);
+  return fecha.toLocaleDateString("es-ES", { day: "2-digit", month: "short" });
+}
+
+function pintarHistorial(datos) {
+  historialLista.replaceChildren();
+
+  if (!datos.descargas.length) {
+    historial.hidden = true;
+    return;
+  }
+
+  for (const item of datos.descargas) {
+    const fila = document.createElement("li");
+
+    const nombre = document.createElement("span");
+    nombre.className = "historial-nombre";
+    nombre.textContent = item.filename;
+
+    const meta = document.createElement("span");
+    meta.className = "historial-meta";
+    const tipo = item.mode === "audio" ? "Audio" : "Vídeo";
+    meta.textContent = `${fechaCorta(item.date)} · ${tamano(item.size)} · ${tipo}`;
+
+    fila.append(nombre, meta);
+    historialLista.append(fila);
+  }
+
+  const libre = datos.libre / 1024 ** 3;
+  espacio.textContent =
+    libre < 2
+      ? `Quedan ${libre.toFixed(1)} GB libres. Ve borrando archivos.`
+      : `Quedan ${libre.toFixed(0)} GB libres en el disco.`;
+  historial.hidden = false;
+}
+
+async function cargarHistorial() {
+  try {
+    const respuesta = await fetch("/api/historial");
+    if (!respuesta.ok) return;
+    pintarHistorial(await respuesta.json());
+  } catch (error) {
+    console.warn("No se ha podido cargar el historial", error);
+  }
+}
+
+abrirCarpeta.addEventListener("click", async () => {
+  try {
+    const respuesta = await fetch("/api/abrir-carpeta", { method: "POST" });
+    if (respuesta.ok) return;
+    const datos = await respuesta.json();
+    espacio.textContent = datos.error ?? "No se ha podido abrir la carpeta.";
+  } catch {
+    espacio.textContent = "No se ha podido abrir la carpeta.";
+  }
+});
+
+cargarHistorial();
