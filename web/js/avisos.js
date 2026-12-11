@@ -37,6 +37,11 @@ export function nota(texto, esError = false) {
   }, DURACION);
 }
 
+// Cuando ya hay un vídeo cargado, "pega un enlace" sobra.
+export function ocultarPista() {
+  pista.hidden = true;
+}
+
 export function avisar(titulo, detalle = "", extra = "") {
   toast.replaceChildren();
 
