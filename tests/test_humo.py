@@ -129,3 +129,27 @@ def test_el_enlace_de_acceso_deja_pasar(cliente_fuera: TestClient) -> None:
 
 def test_con_clave_incorrecta_no_pasa(cliente_fuera: TestClient) -> None:
     assert cliente_fuera.get("/api/salud?t=otra-cosa").status_code == 401
+
+
+# --- Rotar la clave de acceso -----------------------------------------------
+
+
+def test_rotar_la_clave(tmp_path, monkeypatch) -> None:
+    """`--nueva-clave` cambia la clave y reescribe el enlace, sin tocar los datos reales."""
+    from run import nueva_clave
+
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(config, "TOKEN_FILE", tmp_path / "token.txt")
+    monkeypatch.setattr(config, "ENLACE_FILE", tmp_path / "enlace.txt")
+
+    nueva_clave()
+    primera = (tmp_path / "token.txt").read_text(encoding="utf-8").strip()
+
+    assert len(primera) >= 40
+    enlace = (tmp_path / "enlace.txt").read_text(encoding="utf-8")
+    assert f"?t={primera}" in enlace
+
+    # Una segunda rotación tiene que dar una clave distinta.
+    nueva_clave()
+    segunda = (tmp_path / "token.txt").read_text(encoding="utf-8").strip()
+    assert segunda != primera

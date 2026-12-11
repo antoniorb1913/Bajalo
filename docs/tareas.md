@@ -36,6 +36,7 @@
 | T28 | Versionado por huella y service worker mínimo | ✅ confirmada | `feat/T28-versiones` |
 | T29 | Interfaz en módulos | ✅ confirmada | `feat/T29-modulos` |
 | T30 | La marca en la cabecera y menos ruido | ✅ confirmada | `feat/T30-diseno` |
+| T31 | Rotar la clave, HSTS, aviso del motor y copia de seguridad | ✅ confirmada | `feat/T31-obligatorias` |
 | T13 | Arranque invisible y acceso directo | ✅ confirmada | `feat/T13-acceso-directo` |
 | T14 | Instalable en Android | ✅ confirmada | `feat/T14-android` |
 | T15 | Vaciar el historial | ✅ confirmada | `feat/T15-limpiar-historial` |

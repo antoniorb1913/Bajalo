@@ -149,6 +149,14 @@ async def cabeceras_de_seguridad(request: Request, call_next):
     # Es una app privada: si la dirección se filtra, mejor que no acabe indexada.
     respuesta.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
 
+    # HSTS solo cuando la petición ya viene por https. Si se pidiera también en
+    # local, el navegador se negaría a abrir http://127.0.0.1 durante medio año.
+    if (
+        request.url.scheme == "https"
+        or request.headers.get("x-forwarded-proto") == "https"
+    ):
+        respuesta.headers.setdefault("Strict-Transport-Security", "max-age=15552000")
+
     # Los archivos de la app se revalidan siempre. Si el navegador se los guarda
     # sin preguntar, tras una actualización el HTML puede ser nuevo y el
     # JavaScript viejo: se ven botones que no hacen nada. Con `no-cache` sigue
@@ -336,6 +344,8 @@ def motor() -> dict[str, object]:
         "ok": True,
         "instalada": engine.installed_version(),
         "en_uso": yt_dlp.version.__version__,
+        # Fallos seguidos: si es alto, el motor se ha quedado atrás.
+        "fallos_seguidos": jobs.consecutive_failures(),
     }
 
 

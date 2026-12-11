@@ -11,6 +11,7 @@ __pycache__/
 # Archivos de usuario: nunca se suben
 downloads/
 data/
+copias/
 
 # Secretos y logs
 .env

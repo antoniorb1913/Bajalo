@@ -67,6 +67,28 @@ _executor = ThreadPoolExecutor(
     max_workers=MAX_CONCURRENT, thread_name_prefix="descarga"
 )
 
+# Fallos seguidos. Cuando el motor se rompe (yt-dlp y las plataformas cambian a
+# menudo), el usuario ve errores sueltos y no sabe qué hacer; a partir del tercero
+# se le dice, en el propio mensaje, que pulse "Actualizar".
+_fallos_seguidos = 0
+
+AVISO_MOTOR = " Si sigue pasando, pulsa «Actualizar» en la parte de abajo."
+
+
+def consecutive_failures() -> int:
+    """Cuántas descargas han fallado seguidas."""
+    return _fallos_seguidos
+
+
+def _anotar_fallo() -> None:
+    global _fallos_seguidos
+    _fallos_seguidos += 1
+
+
+def _anotar_acierto() -> None:
+    global _fallos_seguidos
+    _fallos_seguidos = 0
+
 
 def create(
     url: str,
@@ -174,17 +196,25 @@ def _run(job: Job) -> None:
             )
     except BajaloError as exc:
         registro.warning("Descarga %s falló: %s", job.id, exc.message)
-        _update(
-            job, status="error", stage="Error", error=exc.message, speed=None, eta=None
-        )
-        return
-    except Exception:  # noqa: BLE001 - red de seguridad: el usuario nunca ve un traceback
-        registro.exception("Descarga %s falló de forma inesperada", job.id)
+        _anotar_fallo()
         _update(
             job,
             status="error",
             stage="Error",
-            error="No se ha podido descargar. Inténtalo otra vez.",
+            error=exc.message + (AVISO_MOTOR if _fallos_seguidos >= 3 else ""),
+            speed=None,
+            eta=None,
+        )
+        return
+    except Exception:  # noqa: BLE001 - red de seguridad: el usuario nunca ve un traceback
+        registro.exception("Descarga %s falló de forma inesperada", job.id)
+        _anotar_fallo()
+        _update(
+            job,
+            status="error",
+            stage="Error",
+            error="No se ha podido descargar. Inténtalo otra vez."
+            + (AVISO_MOTOR if _fallos_seguidos >= 3 else ""),
             speed=None,
             eta=None,
         )
@@ -204,6 +234,7 @@ def _run(job: Job) -> None:
     )
 
     registro.info("Descarga %s terminada: %s (%d KB)", job.id, filename, size // 1024)
+    _anotar_acierto()
     _update(job, status="done", stage="Listo", percent=100.0, filename=filename)
 
 

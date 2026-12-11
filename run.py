@@ -12,6 +12,7 @@ para quien no es técnico:
 from __future__ import annotations
 
 import os
+import secrets
 import sys
 import threading
 import time
@@ -97,7 +98,38 @@ def _preparar_salida() -> None:
     threading.excepthook = _error_en_hilo
 
 
+def nueva_clave() -> None:
+    """Genera una clave de acceso nueva y reescribe el enlace.
+
+    Hace falta cuando el enlace se ha compartido de más: se cambia la clave, se
+    guarda en `data/token.txt`, se escribe el enlace nuevo en `data/enlace.txt` y
+    los dispositivos que tenían la anterior dejan de entrar hasta que abran el
+    enlace nuevo.
+    """
+    token = secrets.token_urlsafe(32)
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    config.TOKEN_FILE.write_text(token, encoding="utf-8")
+
+    enlace = f"{config.APP_URL}/?t={token}"
+    config.ENLACE_FILE.write_text(
+        "Enlace de acceso a Bájalo (NO compartir sin querer):\n" + enlace + "\n",
+        encoding="utf-8",
+    )
+    logs.log().info("Clave de acceso renovada")
+
+    print("\n  Clave nueva generada.")
+    print(f"  Guardada en:  {config.TOKEN_FILE}")
+    print(f"  Enlace nuevo: {enlace}")
+    print("\n  Los navegadores que ya estaban dentro tendrán que abrir el enlace")
+    print("  nuevo. Quien no lo tenga, no entra.\n")
+
+
 def main() -> None:
+    # Va antes de nada: esto se ejecuta desde una consola y tiene que verse.
+    if "--nueva-clave" in sys.argv:
+        nueva_clave()
+        return
+
     _preparar_salida()
     logs.configurar()
 
