@@ -210,9 +210,18 @@ def _summarize(info: dict[str, Any]) -> dict[str, Any]:
         has_audio = info.get("acodec") != "none"
 
     duration = info.get("duration")
+
+    # Instagram y Facebook no siempre dan "thumbnail", pero sí una lista de
+    # miniaturas; la última suele ser la de más calidad.
+    thumbnail = info.get("thumbnail")
+    if not thumbnail:
+        alternativas = info.get("thumbnails") or []
+        if alternativas:
+            thumbnail = alternativas[-1].get("url")
+
     return {
         "title": (info.get("title") or "").strip() or "Vídeo sin título",
-        "thumbnail": info.get("thumbnail"),
+        "thumbnail": thumbnail,
         "duration": int(duration) if duration else None,
         "duration_text": format_duration(duration),
         "uploader": info.get("uploader") or info.get("channel"),
@@ -220,3 +229,25 @@ def _summarize(info: dict[str, Any]) -> dict[str, Any]:
         "has_audio": has_audio,
         "is_live": bool(info.get("is_live")),
     }
+
+
+# Restos que deja yt-dlp cuando una descarga se corta a medias.
+RESTOS = {".part", ".ytdl", ".temp"}
+
+
+def clean_leftovers(carpeta: Path) -> int:
+    """Borra los restos de descargas interrumpidas.
+
+    Se llama solo al arrancar: en ese momento no hay ninguna descarga en curso,
+    así que cualquier `.part` es basura de una ejecución anterior. Sin esto, el
+    disco se llena poco a poco con trozos de vídeos que nadie va a usar.
+    """
+    borrados = 0
+    for ruta in carpeta.glob("*"):
+        if ruta.is_file() and ruta.suffix.lower() in RESTOS:
+            try:
+                ruta.unlink()
+            except OSError:
+                continue
+            borrados += 1
+    return borrados

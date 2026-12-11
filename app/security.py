@@ -104,13 +104,24 @@ def is_local_request(request: Request) -> bool:
 def is_public_path(path: str) -> bool:
     """Archivos que se sirven sin clave.
 
-    Son los que Chrome necesita para decidir si la app es instalable y para
-    instalar el service worker: si esas descargas se topan con la pantalla de
-    acceso, el service worker no se registra y la app deja de ser instalable.
-    No hay nada sensible: es el manifest, el service worker, el CSS, el JS de la
-    interfaz y los iconos.
+    Son los que el navegador necesita para decidir si la app es instalable,
+    instalar el service worker **y fabricar la app** (Android descarga la página
+    de inicio para generarla; si esa página devuelve 401, la fabricación falla a
+    medias y la app se queda sin cosas como el menú de compartir).
+
+    No hay nada sensible: es la página vacía, el manifest, el service worker, el
+    CSS, el JS de la interfaz y los iconos. Los datos siguen en `/api/*`, que sí
+    pide la clave.
     """
-    if path in {"/manifest.webmanifest", "/sw.js", "/styles.css", "/app.js"}:
+    if path in {
+        "/",
+        "/index.html",
+        "/manifest.webmanifest",
+        "/sw.js",
+        "/styles.css",
+        "/app.js",
+        "/sin-conexion.html",
+    }:
         return True
     return path.startswith("/icons/")
 

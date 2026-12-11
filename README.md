@@ -66,6 +66,7 @@ la app le pregunta a Windows dónde está (registro, `User Shell Folders`).
 | La app deja de descargar de golpe | Pulsa **"Motor …"** en el pie. Actualiza yt-dlp, el programa que entiende las webs. Después, reinicia la app |
 | Instagram pide iniciar sesión | Exporta las cookies del navegador y súbelas en **Ajustes**. Ver [`docs/cookies.md`](docs/cookies.md) |
 | Quieres vaciar la lista de últimas descargas | Botón **"Limpiar"**. No borra los archivos |
+| Algo falla y no sabes qué | Mira `data\servidor.log`: cada línea lleva fecha, nivel y qué pasó |
 
 ---
 
@@ -91,13 +92,16 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 
 # pruebas
-.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m pytest
+
+# comprobación de punta a punta, con el servidor en marcha
+.venv\Scripts\python.exe tools\humo.py --descarga
 
 # formato y lint
 .venv\Scripts\python.exe -m ruff format .
 .venv\Scripts\python.exe -m ruff check .
 
-# iconos de la app
+# iconos de la app (a partir de tools\logo.png)
 .venv\Scripts\python.exe tools\make_icons.py
 ```
 

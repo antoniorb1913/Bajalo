@@ -1,0 +1,40 @@
+# Comprobaciones automáticas en cada subida.
+#
+# Hasta ahora, un cambio que rompía algo se descubría al abrir la aplicación. Con
+# esto, el mismo `ruff` y las mismas pruebas que se pasan en el PC se ejecutan en
+# cada push y en cada PR, y GitHub dice en verde o en rojo antes de fusionar.
+
+name: Comprobaciones
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    name: Formato, lint y pruebas
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Comprobar el formato
+        run: python -m ruff format --check .
+
+      - name: Comprobar el lint
+        run: python -m ruff check .
+
+      - name: Ejecutar las pruebas
+        run: python -m pytest

@@ -120,6 +120,8 @@ cuando ffmpeg trabaja. Es un proceso ligero que puede quedarse encendido todo el
 ├── iniciar.bat                ← arranque del día a día (doble clic)
 ├── run.py                     ← arranque real: espera al puerto y abre el navegador
 ├── .gitignore
+├── pytest.ini                 ← configuración de las pruebas
+├── .github/workflows/ci.yml   ← formato, lint y pruebas en cada push
 │
 ├── app/                       ← backend
 │   ├── __init__.py
@@ -132,7 +134,8 @@ cuando ffmpeg trabaja. Es un proceso ligero que puede quedarse encendido todo el
 │   ├── limits.py              ← límite de intentos fallidos
 │   ├── cookies.py             ← cookies de sesión (Instagram/YouTube)
 │   ├── errors.py              ← errores traducidos a mensajes en español
-│   └── storage.py             ← historial de descargas
+│   ├── storage.py             ← historial de descargas
+│   └── logs.py                ← registro con fecha y rotación
 │
 ├── web/                       ← frontend
 │   ├── index.html             ← pantalla principal
@@ -142,12 +145,16 @@ cuando ffmpeg trabaja. Es un proceso ligero que puede quedarse encendido todo el
 │   ├── styles.css
 │   ├── manifest.webmanifest   ← PWA
 │   ├── sw.js
-│   └── icons/
+│   ├── icons/
+│   └── js/
+│       └── avisos.js          ← avisos al pie del campo y flotante
 │
 ├── tests/                     ← pruebas automáticas (pytest)
 │
 ├── tools/
-│   └── make_icons.py          ← genera los iconos sin dependencias
+│   ├── make_icons.py          ← genera los iconos desde tools/logo.png
+│   ├── logo.png               ← el diseño original del icono
+│   └── humo.py                ← comprobación de punta a punta contra un servidor vivo
 │
 ├── docs/
 │   ├── tareas.md              ← listado y estado de todas las tareas
@@ -374,6 +381,8 @@ Una tarea solo está terminada cuando se cumple **todo** esto:
 
 - [ ] Funciona en PC (Chrome o Edge) y en el móvil Android.
 - [ ] El usuario lo ha comprobado y ha dicho "sí" o "todo bien".
+- [ ] `python -m pytest` en verde, y `python tools/humo.py --descarga` también (la descarga real de
+      punta a punta; es la comprobación que detecta lo que las pruebas unitarias no ven).
 - [ ] No hay errores en consola ni tracebacks en la ventana del servidor.
 - [ ] Los mensajes de error que puede ver el usuario están en español y se entienden.
 - [ ] `ruff format` y `ruff check` pasan limpios.

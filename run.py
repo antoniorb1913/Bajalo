@@ -21,7 +21,7 @@ import webbrowser
 
 import uvicorn
 
-from app import config
+from app import config, logs
 
 # A 0,1 s por intento, esto da unos 15 segundos de margen para que arranque.
 WAIT_ATTEMPTS = 150
@@ -67,50 +67,63 @@ def open_when_ready() -> None:
         time.sleep(WAIT_INTERVAL)
 
 
-# Se guarda a nivel de módulo a propósito: el archivo de registro debe vivir lo
-# que viva el proceso, así que no puede cerrarse al salir de la función.
-_registro = None
-
-
 def _preparar_salida() -> None:
     """Con `pythonw` no hay consola: `sys.stdout` y `sys.stderr` son `None`.
 
-    En ese caso cualquier `print`, o cualquier log de uvicorn, revienta el
-    proceso nada más arrancar. Se manda todo a un archivo, que además sirve para
-    diagnosticar sin abrir una consola.
+    En ese caso cualquier `print`, o cualquier mensaje de uvicorn, revienta el
+    proceso nada más arrancar. La salida se manda a la nada y el diagnóstico se
+    queda en `data/servidor.log`, que lleva `app.logs` con fecha y rotación; así
+    no hay dos procesos escribiendo en el mismo archivo (en Windows eso rompe la
+    rotación).
     """
-    global _registro
-
     if sys.stdout is not None and sys.stderr is not None:
         return
 
-    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
-    _registro = open(  # noqa: SIM115
-        config.DATA_DIR / "servidor.log", "a", buffering=1, encoding="utf-8"
-    )
-    sys.stdout = sys.stdout or _registro
-    sys.stderr = sys.stderr or _registro
+    vacio = open(os.devnull, "w", encoding="utf-8")  # noqa: SIM115 - vive lo que el proceso
+    sys.stdout = sys.stdout or vacio
+    sys.stderr = sys.stderr or vacio
+
+    # Un error que nadie captura no puede desaparecer sin rastro.
+    def _error_principal(tipo, valor, traza):
+        logs.log().error("Error no controlado", exc_info=(tipo, valor, traza))
+
+    def _error_en_hilo(datos):
+        logs.log().error(
+            "Error no controlado en un hilo de descarga",
+            exc_info=(datos.exc_type, datos.exc_value, datos.exc_traceback),
+        )
+
+    sys.excepthook = _error_principal
+    threading.excepthook = _error_en_hilo
 
 
 def main() -> None:
     _preparar_salida()
+    logs.configurar()
 
     # El autoarranque del sistema usa --no-browser: al encender el PC el
     # servidor debe quedar listo sin abrirle una pestaña a nadie.
     con_navegador = config.OPEN_BROWSER and "--no-browser" not in sys.argv
 
     if is_running():
-        print(f"Bájalo ya estaba funcionando en {config.APP_URL}")
+        logs.log().info("Bájalo ya estaba funcionando en %s", config.APP_URL)
         if con_navegador:
             open_browser()
         return
 
     if con_navegador:
-        print(f"Abriendo el navegador en {config.APP_URL}")
-        print("Si no se abre solo, copia esa dirección en el navegador.\n")
+        logs.log().info("Abriendo el navegador en %s", config.APP_URL)
         threading.Thread(target=open_when_ready, daemon=True).start()
 
-    uvicorn.run("app.main:app", host=config.HOST, port=config.PORT, log_level="info")
+    # log_config=None: el registro lo lleva `app.logs`, para que las peticiones y
+    # los mensajes de la aplicación acaben en el mismo archivo.
+    uvicorn.run(
+        "app.main:app",
+        host=config.HOST,
+        port=config.PORT,
+        log_level="info",
+        log_config=None,
+    )
 
 
 if __name__ == "__main__":

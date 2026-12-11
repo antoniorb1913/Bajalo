@@ -3,6 +3,7 @@
 
 :root {
   --fondo: #eef2fa;
+  --fondo-alto: #ffffff;
   --superficie: #ffffff;
   --texto: #0f172a;
   --texto-suave: #5b6577;
@@ -11,10 +12,100 @@
   --ok: #128a5b;
   --error: #b42318;
   --borde: #dde3ee;
+  --campo: #fbfcfe;
+  --hueco: #eef1f8;
+  --pista: #e6eaf3;
   --radio: 22px;
   --sombra: 0 20px 45px rgba(15, 23, 42, 0.10);
 
   --fuente: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Modo oscuro: los mismos nombres, otros valores. Así no hay que tocar ni una
+   regla más abajo, y no puede quedar un hueco sin cubrir. */
+[data-tema="oscuro"] {
+  --fondo: #0b1220;
+  --fondo-alto: #131d33;
+  --superficie: #16203a;
+  --texto: #e9eefb;
+  --texto-suave: #a3b0c9;
+  --primario: #7b98ff;
+  --primario-oscuro: #a3b8ff;
+  --ok: #3ddc97;
+  --error: #ff9a90;
+  --borde: #26324f;
+  --sombra: 0 20px 45px rgba(0, 0, 0, 0.5);
+  --campo: #1b2742;
+  --hueco: #1b2742;
+  --pista: #24304d;
+  color-scheme: dark;
+}
+
+/* Aviso de descarga terminada: flota abajo y se va solo. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 40;
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: var(--ok);
+  color: #ffffff;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  font-size: 1rem;
+  line-height: 1.4;
+  transform: translate(-50%, 160%);
+  opacity: 0;
+  transition: transform 0.32s ease, opacity 0.32s ease;
+}
+
+.toast.visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.toast strong {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.toast-detalle {
+  font-size: 0.92rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.toast-extra {
+  font-size: 0.86rem;
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}
+
+[data-tema="oscuro"] #pegar {
+  background: var(--primario);
+  color: #0b1220;
+}
+
+/* La flecha del desplegable la dibuja el sistema y no se puede mover, así que se
+   le deja aire a la derecha separando un poco el control del borde. */
+.selector {
+  margin-right: 8px;
+  padding-right: 14px;
+}
+
+/* El botón de audio necesita fondo propio para no perderse en modo oscuro. */
+[data-tema="oscuro"] .boton-secundario {
+  background: #223052;
+  border-color: #34456e;
 }
 
 *,
@@ -37,7 +128,7 @@ body {
   margin: 0;
   min-height: 100dvh;
   font-family: var(--fuente);
-  background: radial-gradient(circle at 50% 0%, #ffffff 0%, var(--fondo) 55%);
+  background: radial-gradient(circle at 50% 0%, var(--fondo-alto) 0%, var(--fondo) 55%);
   color: var(--texto);
   display: flex;
   justify-content: center;
@@ -101,7 +192,7 @@ body {
   min-height: 62px;
   border-radius: 16px;
   border: 2px solid var(--borde);
-  background: #fbfcfe;
+  background: var(--campo);
   color: var(--texto);
 }
 
@@ -116,6 +207,61 @@ body {
   color: var(--texto-suave);
   font-size: 0.92rem;
   line-height: 1.5;
+}
+
+.fila-pegar {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.campo-fila {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.campo-fila input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Pegar al lado del campo, donde se busca: no compite con "Descargar". */
+.fila-borrar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+/* Solo se enseña cuando hay algo escrito: con el campo vacío no pinta nada.
+   Se resuelve en CSS para que no pueda quedarse desincronizado. */
+.buscador:has(input:placeholder-shown) + .fila-borrar {
+  display: none;
+}
+
+#pegar {
+  flex: 0 0 auto;
+  min-width: 92px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: #eef2ff;
+  color: var(--primario);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+#pegar:hover:not(:disabled) {
+  background: #dde5ff;
+}
+
+#pegar:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .pista.error {
@@ -135,6 +281,19 @@ body {
   display: block;
   margin-bottom: 16px;
   background: var(--fondo);
+}
+
+/* Hueco cuando la plataforma no da miniatura o la bloquea. */
+.miniatura-vacia {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  background: var(--hueco);
+  display: grid;
+  place-items: center;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
 }
 
 .vista h2 {
@@ -179,7 +338,7 @@ body {
   padding: 10px 14px;
   border-radius: 12px;
   border: 2px solid var(--borde);
-  background: #fbfcfe;
+  background: var(--campo);
   color: var(--texto);
   min-width: 44%;
 }
@@ -211,7 +370,7 @@ body {
 }
 
 .boton-secundario {
-  background: #ffffff;
+  background: var(--superficie);
   color: var(--primario);
   border-color: var(--borde);
 }
@@ -229,7 +388,7 @@ body {
 .barra {
   height: 18px;
   border-radius: 999px;
-  background: #e6eaf3;
+  background: var(--pista);
   overflow: hidden;
 }
 
@@ -406,4 +565,11 @@ body {
   .boton {
     min-height: 58px;
   }
+}
+/* El botón de audio lleva fondo propio también en modo claro: así se lee como
+   una acción y no como un texto suelto. En oscuro lo sobreescribe su regla. */
+.boton-secundario {
+  background: #eef2ff;
+  border-color: #d7e0ff;
+  color: var(--primario);
 }
