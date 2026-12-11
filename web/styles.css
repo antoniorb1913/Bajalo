@@ -202,14 +202,6 @@ body {
   box-shadow: 0 0 0 4px rgba(47, 91, 234, 0.15);
 }
 
-/* La marca de la cabecera es la misma que el icono: dentro y fuera se ve igual. */
-.marca-icono {
-  width: 52px;
-  height: 52px;
-  border-radius: 15px;
-  display: block;
-}
-
 .pista {
   margin: 14px 2px 0;
   color: var(--texto-suave);

@@ -824,3 +824,24 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 5. **Fecha de creación:** 2026-12-11
 
 > **PR:** pendiente.
+
+
+## T32 — La cabecera vuelve a la flecha
+
+1. **Nombre:** La cabecera vuelve a la flecha
+
+2. **¿Qué hace y por qué?:** En T30 se puso el logo nuevo también dentro de la app. Al verlo, el
+   dueño prefiere la **flecha de siempre** en la cabecera y el logo nuevo **solo como icono** de la
+   app. Se revierte únicamente eso: la flecha vuelve al encabezado y el resto de T30 se mantiene (sin
+   subtítulo, pista a 18 px y oculta cuando hay vídeo). El logo sigue en el manifest, el favicon y el
+   `.ico` de Windows.
+
+3. **Dónde verlo (archivo y líneas):** `web/index.html` (líneas 16–26: cabecera con la flecha),
+   `web/styles.css` (se retira `.marca-icono`, que quedaba sin uso).
+
+4. **Cómo comprobar que funciona:** al abrir la app, la cabecera muestra la flecha y no hay subtítulo.
+   Si se instala la app en el móvil o se mira la pestaña, el icono sigue siendo la B con la flecha.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
