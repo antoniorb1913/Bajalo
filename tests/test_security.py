@@ -74,7 +74,10 @@ def test_enlace_demasiado_largo() -> None:
         ("/styles.css", True),
         ("/app.js", True),
         ("/icons/icon-192.png", True),
-        ("/", False),
+        # La página es pública a propósito: Android la descarga para fabricar la
+        # app, y si devuelve 401 la fabricación se queda a medias.
+        ("/", True),
+        ("/index.html", True),
         ("/api/salud", False),
         ("/api/download", False),
         ("/ajustes.html", False),

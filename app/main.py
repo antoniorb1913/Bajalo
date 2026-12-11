@@ -6,9 +6,11 @@ La lógica de descarga no vive aquí.
 
 from __future__ import annotations
 
+import hashlib
 import shutil
 import subprocess
 import sys
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -16,12 +18,22 @@ from typing import Literal
 
 import yt_dlp
 from fastapi import FastAPI, File, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
-from app import config, cookies, downloader, engine, jobs, limits, security, storage
+from app import (
+    config,
+    cookies,
+    downloader,
+    engine,
+    jobs,
+    limits,
+    logs,
+    security,
+    storage,
+)
 from app.errors import BajaloError, ContentUnavailableError
 
 # Un año: si caducara a menudo, el usuario se quedaría fuera sin saber por qué.
@@ -31,10 +43,20 @@ COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     config.DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    restos = downloader.clean_leftovers(config.DOWNLOADS_DIR)
+
+    registro = logs.log()
+    if restos:
+        registro.info("Borrados %d restos de descargas interrumpidas", restos)
+    registro.info("%s en marcha en %s", config.APP_NAME, config.APP_URL)
+    registro.info("Las descargas van a: %s", config.DOWNLOADS_DIR)
+    registro.info("Clave de acceso: %s", security.access_token())
+
     print(f"\n  {config.APP_NAME} funcionando en {config.APP_URL}")
     print(f"  Las descargas van a: {config.DOWNLOADS_DIR}")
     print(f"  Clave de acceso: {security.access_token()}")
     print("  (solo se pide cuando se entra desde fuera de casa)")
+    print(f"  Registro: {config.DATA_DIR / logs.ARCHIVO}")
     print("  Para cerrar, pulsa Ctrl+C o cierra esta ventana.\n")
     yield
 
@@ -49,6 +71,29 @@ async def puerta_de_acceso(request: Request, call_next):
     En local no se pide nada: no tendría sentido pedir una contraseña para usar
     tu propio ordenador.
     """
+    token = security.access_token()
+
+    # La clave que llega por el enlace se comprueba SIEMPRE, antes de decidir si
+    # la ruta es pública. El enlace de acceso apunta a la página principal, que
+    # ahora es pública para que Android pueda fabricar la app: si esto se
+    # saltara, entrar desde fuera de casa cargaría la página pero no guardaría
+    # la sesión, y todo lo demás respondería 401.
+    enviada = request.query_params.get("t")
+    if security.same_secret(enviada, token):
+        # Se guarda la clave en una cookie y se limpia de la barra de direcciones,
+        # para que no quede en el historial ni en una captura de pantalla.
+        destino = request.url.remove_query_params("t")
+        respuesta = RedirectResponse(url=str(destino), status_code=303)
+        respuesta.set_cookie(
+            "bajalo",
+            token,
+            max_age=COOKIE_MAX_AGE,
+            httponly=True,
+            secure=True,
+            samesite="lax",
+        )
+        return respuesta
+
     if security.is_local_request(request) or security.is_public_path(request.url.path):
         return await call_next(request)
 
@@ -67,24 +112,6 @@ async def puerta_de_acceso(request: Request, call_next):
                 "error": "Demasiados intentos fallidos. Espera unos minutos e inténtalo otra vez.",
             },
         )
-
-    token = security.access_token()
-
-    enviada = request.query_params.get("t")
-    if security.same_secret(enviada, token):
-        # Se guarda la clave en una cookie y se limpia de la barra de direcciones,
-        # para que no quede en el historial ni en una captura de pantalla.
-        destino = request.url.remove_query_params("t")
-        respuesta = RedirectResponse(url=str(destino), status_code=303)
-        respuesta.set_cookie(
-            "bajalo",
-            token,
-            max_age=COOKIE_MAX_AGE,
-            httponly=True,
-            secure=True,
-            samesite="lax",
-        )
-        return respuesta
 
     if security.same_secret(request.cookies.get("bajalo"), token):
         return await call_next(request)
@@ -118,6 +145,28 @@ async def cabeceras_de_seguridad(request: Request, call_next):
     respuesta.headers.setdefault("Referrer-Policy", "same-origin")
     respuesta.headers.setdefault("X-Frame-Options", "DENY")
     respuesta.headers.setdefault("Content-Security-Policy", _CSP)
+
+    # Es una app privada: si la dirección se filtra, mejor que no acabe indexada.
+    respuesta.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
+
+    # Los archivos de la app se revalidan siempre. Si el navegador se los guarda
+    # sin preguntar, tras una actualización el HTML puede ser nuevo y el
+    # JavaScript viejo: se ven botones que no hacen nada. Con `no-cache` sigue
+    # habiendo caché (y respuestas 304, que son instantáneas), pero nunca se usa
+    # una copia que ya no toca.
+    ruta = request.url.path
+    if ruta in {
+        "/",
+        "/index.html",
+        "/styles.css",
+        "/app.js",
+        "/sw.js",
+        "/manifest.webmanifest",
+        "/ajustes.html",
+        "/ajustes.js",
+    } or ruta.startswith("/icons/"):
+        respuesta.headers["Cache-Control"] = "no-cache"
+
     return respuesta
 
 
@@ -134,6 +183,7 @@ class DownloadRequest(BaseModel):
 @app.exception_handler(BajaloError)
 async def bajalo_error_handler(_: Request, exc: BajaloError) -> JSONResponse:
     """Todos los errores de negocio salen con la misma forma: {ok, error}."""
+    logs.log().warning("Aviso al usuario: %s", exc.message)
     return JSONResponse(
         status_code=exc.status, content={"ok": False, "error": exc.message}
     )
@@ -158,13 +208,52 @@ def link_info(payload: InfoRequest) -> dict[str, object]:
     return {"ok": True, "platform": platform, **downloader.probe(url)}
 
 
+@app.middleware("http")
+async def identifica_dispositivo(request: Request, call_next):
+    """Cada navegador recibe un identificador propio para su historial.
+
+    Se hace con una cookie puesta por el servidor y no solo con lo que mande el
+    navegador: así funciona aunque el cliente tenga una versión antigua del
+    JavaScript en caché, que es exactamente lo que pasó al separar los
+    historiales y hacía que un móvil viera las descargas del PC.
+    """
+    enviado = (
+        request.cookies.get("bajalo-dispositivo")
+        or request.headers.get("x-dispositivo")
+        or ""
+    )
+    limpio = "".join(c for c in enviado if c.isalnum() or c in "-_")[:64]
+    if not limpio:
+        limpio = uuid.uuid4().hex
+
+    request.state.dispositivo = limpio
+    respuesta = await call_next(request)
+
+    if request.cookies.get("bajalo-dispositivo") != limpio:
+        respuesta.set_cookie(
+            "bajalo-dispositivo",
+            limpio,
+            max_age=COOKIE_MAX_AGE,
+            httponly=True,
+            secure=request.url.scheme == "https",
+            samesite="lax",
+        )
+    return respuesta
+
+
+def _dispositivo(request: Request) -> str | None:
+    """Identificador de este navegador, puesto por el middleware anterior."""
+    valor = getattr(request.state, "dispositivo", None)
+    return valor if isinstance(valor, str) and valor else None
+
+
 @app.post("/api/download")
-def start_download(payload: DownloadRequest) -> dict[str, object]:
+def start_download(payload: DownloadRequest, request: Request) -> dict[str, object]:
     """Pone una descarga en marcha y devuelve su identificador."""
     platform, url = security.parse_link(payload.url)
     # La calidad solo tiene sentido en vídeo; en audio se ignora aunque llegue.
     quality = payload.quality if payload.mode == "video" else None
-    job = jobs.create(url, platform, quality, payload.mode)
+    job = jobs.create(url, platform, quality, payload.mode, _dispositivo(request) or "")
     return {"ok": True, "job_id": job.id, "platform": platform}
 
 
@@ -209,9 +298,9 @@ def job_file(job_id: str) -> FileResponse:
 
 
 @app.delete("/api/historial")
-def limpiar_historial() -> dict[str, object]:
-    """Vacía la lista de últimas descargas. No borra ningún archivo del disco."""
-    storage.clear()
+def limpiar_historial(request: Request) -> dict[str, object]:
+    """Vacía la lista de este navegador. No borra ningún archivo del disco."""
+    storage.clear(_dispositivo(request))
     return {"ok": True}
 
 
@@ -267,10 +356,14 @@ def actualizar_motor() -> dict[str, object]:
 
 
 @app.get("/api/historial")
-def historial() -> dict[str, object]:
-    """Últimas descargas y espacio libre, para la pantalla principal."""
+def historial(request: Request) -> dict[str, object]:
+    """Últimas descargas de este navegador y espacio libre."""
     free = shutil.disk_usage(config.DOWNLOADS_DIR).free
-    return {"ok": True, "descargas": storage.recent(15), "libre": free}
+    return {
+        "ok": True,
+        "descargas": storage.recent(15, _dispositivo(request)),
+        "libre": free,
+    }
 
 
 @app.post("/api/abrir-carpeta")
@@ -291,6 +384,44 @@ def abrir_carpeta(request: Request) -> dict[str, object]:
     # Argumentos fijos y sin shell: no hay nada que inyectar.
     subprocess.Popen(["explorer", str(config.DOWNLOADS_DIR)])
     return {"ok": True}
+
+
+def _huella_estatica() -> str:
+    """Huella corta de los archivos de la interfaz.
+
+    Se usa como `?v=` en el HTML: si un archivo cambia, cambia la dirección y el
+    navegador no puede quedarse con la copia vieja. Antes se escribía a mano y se
+    olvidó más de una vez, con el resultado de ver botones que no hacían nada.
+
+    Se recorren todos los `.js`, `.css` y `.html` de `web/`, así que añadir un
+    módulo nuevo no obliga a acordarse de nada.
+    """
+    partes = []
+    for ruta in sorted(config.WEB_DIR.rglob("*")):
+        if not ruta.is_file() or ruta.suffix not in {".js", ".css", ".html"}:
+            continue
+        datos = ruta.stat()
+        partes.append(
+            f"{ruta.relative_to(config.WEB_DIR)}:{int(datos.st_mtime)}:{datos.st_size}"
+        )
+    return hashlib.sha1("|".join(partes).encode()).hexdigest()[:8]
+
+
+def _pagina(nombre: str) -> HTMLResponse:
+    """Sirve una página sustituyendo la versión de sus archivos."""
+    html = (config.WEB_DIR / nombre).read_text(encoding="utf-8")
+    return HTMLResponse(html.replace("{{V}}", _huella_estatica()))
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/index.html", include_in_schema=False)
+def pagina_principal() -> HTMLResponse:
+    return _pagina("index.html")
+
+
+@app.get("/ajustes.html", include_in_schema=False)
+def pagina_ajustes() -> HTMLResponse:
+    return _pagina("ajustes.html")
 
 
 # El frontend se sirve desde el mismo proceso: sin CDN, sin dependencias externas.

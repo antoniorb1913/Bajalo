@@ -21,7 +21,20 @@
 | T09 | Cookies: Instagram y YouTube | ✅ confirmada | `feat/T09-cookies` |
 | T10 | Errores en español y actualización del motor | ✅ confirmada | `feat/T10-robustez` |
 | T11 | Seguridad y límites | ✅ confirmada | `feat/T11-seguridad` |
-| T12 | README, documentación y pulido | esperando validación | `docs/T12-readme` |
+| T12 | README, documentación y pulido | ✅ confirmada | `docs/T12-readme` |
+| T17 | Historial separado por dispositivo | ✅ confirmada | `feat/T17-historial-dispositivo` |
+| T18 | Compartir desde otra app (Android) | ❌ bloqueada | `feat/T18-compartir` |
+| T19 | Botón "Pegar enlace copiado" | ✅ confirmada | `feat/T19-pegar` |
+| T20 | Arreglos: caché, acceso y miniaturas | ✅ confirmada | `feat/T20-arreglos` |
+| T21 | Modo oscuro y retoques de interfaz | ✅ confirmada | `feat/T21-modo-oscuro` |
+| T22 | Aviso de "PC apagado" | ✅ confirmada | `feat/T22-sin-conexion` |
+| T23 | Logo propio de la app | ✅ confirmada | `feat/T23-logo` |
+| T24 | Pruebas de humo y comprobación de punta a punta | ✅ confirmada | `feat/T24-humo` |
+| T25 | Registro con fecha, niveles y rotación | ✅ confirmada | `feat/T25-registro` |
+| T26 | Limpieza de restos y noindex | ✅ confirmada | `feat/T26-limpieza` |
+| T27 | Comprobaciones automáticas (CI) | ✅ confirmada | `feat/T27-ci` |
+| T28 | Versionado por huella y service worker mínimo | ✅ confirmada | `feat/T28-versiones` |
+| T29 | Interfaz en módulos | ✅ confirmada | `feat/T29-modulos` |
 | T13 | Arranque invisible y acceso directo | ✅ confirmada | `feat/T13-acceso-directo` |
 | T14 | Instalable en Android | ✅ confirmada | `feat/T14-android` |
 | T15 | Vaciar el historial | ✅ confirmada | `feat/T15-limpiar-historial` |

@@ -7,9 +7,9 @@
   <meta name="description" content="Descarga vídeo y audio de YouTube, Instagram y Facebook.">
   <title>Bájalo — descargar vídeo y audio</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" type="image/png" href="/icons/icon-192.png">
-  <link rel="apple-touch-icon" href="/icons/icon-192.png">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" type="image/png" href="/icons/logo-192.png">
+  <link rel="apple-touch-icon" href="/icons/logo-192.png">
+  <link rel="stylesheet" href="/styles.css?v={{V}}">
 </head>
 <body>
   <main class="pantalla">
@@ -29,9 +29,16 @@
     <section class="tarjeta">
       <form id="form" class="buscador" novalidate>
         <label class="oculto" for="url">Enlace del vídeo</label>
-        <input id="url" name="url" type="text" inputmode="url" autocomplete="off"
-               spellcheck="false" placeholder="Pega aquí el enlace" autofocus>
+        <div class="campo-fila">
+          <input id="url" name="url" type="text" inputmode="url" autocomplete="off"
+                 spellcheck="false" placeholder="Pega aquí el enlace" autofocus>
+          <button id="pegar" type="button">Pegar</button>
+        </div>
       </form>
+
+      <div class="fila-borrar">
+        <button id="borrar" class="boton-enlace" type="button">Borrar el enlace</button>
+      </div>
 
       <p id="pista" class="pista">Pega un enlace de YouTube, Instagram o Facebook.</p>
 
@@ -76,11 +83,13 @@
 
     <footer class="pie">
       <a id="enlace-ajustes" href="/ajustes.html" hidden>Ajustes</a>
-      <span>Uso personal</span>
-      <button id="motor" class="boton-enlace" type="button">Motor</button>
+      <button id="tema" class="boton-enlace" type="button">Modo oscuro</button>
+      <button id="motor" class="boton-enlace" type="button">Actualizar</button>
     </footer>
   </main>
 
-  <script src="/app.js" type="module"></script>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="/app.js?v={{V}}" type="module"></script>
 </body>
 </html>

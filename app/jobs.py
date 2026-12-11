@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
-from app import downloader, storage
+from app import downloader, logs, storage
 from app.errors import BajaloError
 
 # Un PC de casa no es un servidor: dos descargas a la vez es más que suficiente.
@@ -35,6 +35,7 @@ class Job:
     mode: Mode
     platform: str
     quality: int | None
+    device: str = ""
     status: str = "queued"
     percent: float = 0.0
     speed: str | None = None
@@ -67,7 +68,13 @@ _executor = ThreadPoolExecutor(
 )
 
 
-def create(url: str, platform: str, quality: int | None, mode: Mode = "video") -> Job:
+def create(
+    url: str,
+    platform: str,
+    quality: int | None,
+    mode: Mode = "video",
+    device: str = "",
+) -> Job:
     """Registra una descarga y la pone en marcha."""
     job = Job(
         id=uuid.uuid4().hex[:12],
@@ -75,6 +82,7 @@ def create(url: str, platform: str, quality: int | None, mode: Mode = "video") -
         mode=mode,
         platform=platform,
         quality=quality,
+        device=device,
     )
     with _lock:
         _jobs[job.id] = job
@@ -146,6 +154,15 @@ def _on_progress(job: Job, data: dict[str, Any]) -> None:
 
 def _run(job: Job) -> None:
     _update(job, status="downloading", stage="Conectando…")
+    registro = logs.log()
+    registro.info(
+        "Descarga %s empieza: %s (%s, %s)",
+        job.id,
+        job.url,
+        job.mode,
+        f"{job.quality}p" if job.quality else "la mejor",
+    )
+
     try:
         if job.mode == "audio":
             path = downloader.download_audio(
@@ -156,11 +173,13 @@ def _run(job: Job) -> None:
                 job.url, job.quality, lambda data: _on_progress(job, data)
             )
     except BajaloError as exc:
+        registro.warning("Descarga %s falló: %s", job.id, exc.message)
         _update(
             job, status="error", stage="Error", error=exc.message, speed=None, eta=None
         )
         return
     except Exception:  # noqa: BLE001 - red de seguridad: el usuario nunca ve un traceback
+        registro.exception("Descarga %s falló de forma inesperada", job.id)
         _update(
             job,
             status="error",
@@ -176,8 +195,15 @@ def _run(job: Job) -> None:
         size = Path(path).stat().st_size
     except OSError:
         size = 0
-    storage.add(filename=filename, size=size, mode=job.mode, platform=job.platform)
+    storage.add(
+        filename=filename,
+        size=size,
+        mode=job.mode,
+        platform=job.platform,
+        device=job.device,
+    )
 
+    registro.info("Descarga %s terminada: %s (%d KB)", job.id, filename, size // 1024)
     _update(job, status="done", stage="Listo", percent=100.0, filename=filename)
 
 

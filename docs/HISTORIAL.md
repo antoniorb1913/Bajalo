@@ -459,3 +459,315 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 5. **Fecha de creación:** 2026-12-09
 
 > **PR:** pendiente.
+
+## T12 — README, documentación y pulido
+
+1. **Nombre:** README, documentación y pulido
+
+2. **¿Qué hace y por qué?:** Escribe el `README.md` con lo que se espera de un README y no siempre
+   tiene: qué es, cómo se usa (para quien lo usa), requisitos e instalación (para quien lo monta),
+   dónde acaban los archivos, mantenimiento, estructura, cómo pasar las pruebas y aviso legal.
+   Además se actualizó la estructura del `AGENTS.md`, que seguía mostrando el proyecto de la tarea 3
+   y no mencionaba `tools/`, `ajustes.*` ni las guías de `docs/`. Y se hizo la revisión final: `ruff`
+   limpio, 29 pruebas en verde y los tres archivos JS con sintaxis válida.
+
+3. **Dónde verlo (archivo y líneas):**
+   - `README.md` (líneas 1–114): la puerta de entrada al proyecto.
+   - `AGENTS.md` (apartado 3): estructura real del proyecto.
+   - `docs/acceso-remoto.md` y `docs/cookies.md`: las dos guías que enlaza el README.
+
+4. **Cómo comprobar que funciona:** abrir `README.md` y leerlo de arriba abajo. Al terminarlo hay que
+   saber qué hace la app, cómo arrancarla y qué hacer si deja de descargar, sin haber mirado código.
+
+5. **Fecha de creación:** 2026-12-09
+
+> **PR:** pendiente.
+
+
+## T17 — Historial separado por dispositivo
+
+1. **Nombre:** Historial separado por dispositivo
+
+2. **¿Qué hace y por qué?:** Cada navegador ve solo sus propias descargas. Lo que baja el padre en su
+   móvil no aparece en el PC, y al revés. El identificador lo pone **el servidor con una cookie** y no
+   el JavaScript del cliente: así funciona aunque el navegador tenga una versión antigua de la página
+   en caché, que es justo el fallo que se vio al probarlo (un móvil sin identificador recibía la lista
+   completa). Las entradas antiguas, sin dueño, las sigue viendo todo el mundo.
+
+3. **Dónde verlo (archivo y líneas):** `app/storage.py` (líneas 54–98: guardar, listar y vaciar con
+   dueño), `app/main.py` (líneas 187–227: cookie del dispositivo y su lectura), `web/app.js`
+   (líneas 20–30: identificador del navegador, como respaldo).
+
+4. **Cómo comprobar que funciona:** descargar algo en el PC y refrescar el móvil: no debe aparecer.
+   Al revés tampoco. Y "Limpiar" en un dispositivo no borra la lista del otro.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T18 — Compartir desde otra app (Android)
+
+1. **Nombre:** Compartir desde otra app (Android)
+
+2. **¿Qué hace y por qué?:** Permite que Bájalo aparezca en el menú "Compartir" de Android, de modo
+   que compartir un vídeo desde YouTube abra la app con el enlace ya analizado. Se declaró en el
+   manifest (`share_target`) y la página lee el enlace recibido y lo analiza sola.
+   **Queda bloqueada**: el móvil del usuario no la muestra en el menú de compartir. Se descartaron
+   como causa el manifest (correcto y público), la caché (se sirve sin caché), la página de inicio
+   (se hizo pública para que Android pudiera fabricar la app) y la instalación (es un WebAPK real).
+   Lo más probable es que el servicio de Google que fabrica la app no registre el "compartir" para un
+   dominio de Tailscale. **El código se queda**: no estorba y funcionaría en otro alojamiento.**
+
+3. **Dónde verlo (archivo y líneas):** `web/manifest.webmanifest` (líneas 13–21), `web/app.js`
+   (líneas 566–578: lectura del enlace compartido).
+
+4. **Cómo comprobar que funciona:** (no comprobable en este móvil) En uno donde sí aparezca: YouTube →
+   Compartir → Bájalo → la app se abre con el vídeo ya leído.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T19 — Botón "Pegar enlace copiado"
+
+1. **Nombre:** Botón "Pegar enlace copiado"
+
+2. **¿Qué hace y por qué?:** Un botón al lado del campo que lee el portapapeles y analiza el enlace,
+   para no tener que mantener pulsado y buscar "Pegar", que es donde se atasca quien no lo hace a
+   diario. Si el móvil no deja leer el portapapeles, avisa y lleva el cursor al campo en vez de
+   quedarse mudo. Lleva un límite de 2,5 segundos porque algunos Android dejan la lectura colgada
+   esperando un permiso que nunca piden.
+
+3. **Dónde verlo (archivo y líneas):** `web/index.html` (línea 35), `web/app.js` (líneas 594–637),
+   `web/styles.css` (líneas 242–262).
+
+4. **Cómo comprobar que funciona:** copiar un enlace de YouTube, abrir la app y pulsar "Pegar": el
+   botón cambia a "Leyendo…" y sale la miniatura. La primera vez Chrome pide permiso.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T20 — Arreglos: caché, acceso y miniaturas
+
+1. **Nombre:** Arreglos: caché, acceso y miniaturas
+
+2. **¿Qué hace y por qué?:** Tres fallos reales encontrados al probar en el móvil.
+   **Miniaturas**: el service worker interceptaba también las imágenes externas, y como la petición
+   la hacía él, le aplicaba la CSP de la página (`connect-src 'self'`) y las bloqueaba. Ahora solo
+   toca lo propio.
+   **Caché**: el navegador servía HTML nuevo con JavaScript viejo (botones que no hacían nada), así que
+   todos los archivos se sirven con `no-cache` y las etiquetas llevan versión (`?v=`).
+   **Acceso**: al hacer pública la página principal para que Android pudiera fabricar la app, el
+   enlace con la clave dejó de guardar la sesión (el chequeo se saltaba con las rutas públicas). Ahora
+   la clave se comprueba siempre, antes de decidir si la ruta es pública.
+
+3. **Dónde verlo (archivo y líneas):** `web/sw.js` (líneas 45–90), `app/main.py` (líneas 46–135:
+   puerta de acceso y cabeceras), `app/security.py` (líneas 104–125: rutas públicas),
+   `app/downloader.py` (miniaturas alternativas), `web/styles.css` (líneas 287–300: hueco sin miniatura).
+
+4. **Cómo comprobar que funciona:** las miniaturas salen; al abrir la app el botón "Pegar" aparece sin
+   recargar; y entrar desde fuera con el enlace da acceso a la API (antes daba 401).
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T21 — Modo oscuro y retoques de interfaz
+
+1. **Nombre:** Modo oscuro y retoques de interfaz
+
+2. **¿Qué hace y por qué?:** Botón en el pie para cambiar entre claro y oscuro, con la elección
+   recordada en cada dispositivo y respeto a la preferencia del sistema si nunca se toca. Se hizo con
+   variables de color: los mismos nombres en los dos temas, para que no quede ninguna zona sin
+   adaptar (era el riesgo de hacerlo regla por regla, y de hecho hubo que corregir el campo, la lista
+   de calidad y el botón de audio, que tenían colores fijos en blanco).
+   Además: botón "Borrar el enlace" (solo aparece si hay algo escrito, resuelto en CSS), cancelación
+   del análisis al borrar o escribir, aviso flotante de fin de descarga que se va solo, mensajes que
+   desaparecen a los 6 segundos, y en el móvil el aviso dice "Listo para guardar" en vez de "Descarga
+   finalizada" (quien guarda es el navegador y la app no puede saber cuándo acaba).
+
+3. **Dónde verlo (archivo y líneas):** `web/styles.css` (líneas 26–43: tema oscuro; 45–91: aviso
+   flotante; 230–240: botón de borrar), `web/index.html` (líneas 40 y 86), `web/app.js`
+   (líneas 74–140: aviso y limpieza; 463–480: cambio de tema; 584–592: botón de borrar).
+
+4. **Cómo comprobar que funciona:** pulsar "Modo oscuro": toda la pantalla cambia y no queda ningún
+   elemento claro sobre oscuro. Recargar: se mantiene. Pulsar "Borrar el enlace": vacía el campo y
+   quita la vista previa.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T22 — Aviso de "PC apagado"
+
+1. **Nombre:** Aviso de "PC apagado"
+
+2. **¿Qué hace y por qué?:** Si el ordenador está apagado, en vez del error de Chrome sale una
+   pantalla que dice "Bájalo no está disponible" con un botón "Reintentar". El service worker guarda
+   esa página y la enseña cuando la red falla. Se le puso un límite de 5 segundos porque con el PC
+   apagado el túnel no responde "no hay nada": se queda esperando y tardaba medio minuto; y también
+   se cubre el caso de que el túnel conteste con un error 502, que antes dejaba una página en inglés.
+
+3. **Dónde verlo (archivo y líneas):** `web/sin-conexion.html` (líneas 1–78), `web/sw.js`
+   (líneas 53–75: navegación con límite y respaldo), `app/security.py` (línea 112: es pública).
+
+4. **Cómo comprobar que funciona:** con la app abierta una vez (para que el service worker se
+   instale), apagar el PC y abrirla en el móvil: en unos 5 segundos aparece el aviso.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T23 — Logo propio de la app
+
+1. **Nombre:** Logo propio de la app
+
+2. **¿Qué hace y por qué?:** Sustituye la flecha genérica por el diseño del usuario: una B blanca con
+   la flecha de descarga integrada en su curva, sobre fondo azul degradado. El icono es lo que se ve
+   en la pantalla de inicio, y el anterior no distinguía la app de cualquier otra.
+   `make_icons.py` se reescribió para trabajar **desde el diseño** (`tools/logo.png`): lee el PNG con
+   un decodificador propio, lo reduce con media de área y redondea las esquinas, todo sin añadir
+   librerías. Genera los cuatro archivos: 192, 512, el de Android (cuadrado) y el `.ico` de Windows.
+
+3. **Dónde verlo (archivo y líneas):** `tools/make_icons.py` (líneas 1–266), `tools/logo.png` (la
+   fuente), `web/icons/` (los cuatro generados).
+
+4. **Cómo comprobar que funciona:** en el **PC** se ve el icono nuevo (recreando el acceso directo para
+   el `.ico`, y con Ctrl+F5 en la pestaña). En el **móvil del usuario no se actualiza**: Android
+   conserva el icono dentro del paquete de la app y no lo regenera con lo que sirve el servidor, el
+   mismo problema que dejó bloqueada la T18. Se descartaron la caché del navegador, la versión de los
+   archivos (se cambiaron los nombres), la reinstalación y el reinicio del teléfono. **La lógica se
+   queda**: manifest, favicon e iconos son correctos, así que en otro dispositivo debería salir bien.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+
+## T24 — Pruebas de humo y comprobación de punta a punta
+
+1. **Nombre:** Pruebas de humo y comprobación de punta a punta
+
+2. **¿Qué hace y por qué?:** Añade las comprobaciones que faltaban. Las 30 pruebas anteriores solo
+   cubrían lógica pura; los tres fallos gordos del día (la CSP con las miniaturas, el JavaScript
+   viejo en caché y el enlace de acceso que dejó de guardar sesión) los detectó el usuario, no una
+   prueba. Ahora hay **11 pruebas con `TestClient`** que arrancan la aplicación entera con su
+   middleware: página, estáticos, manifest, iconos, cabeceras de seguridad, historial por
+   dispositivo y la puerta de acceso por los dos caminos (dentro y fuera de casa). Además,
+   `tools/humo.py` comprueba un servidor vivo y, con `--descarga`, lanza un vídeo real de principio
+   a fin y borra su archivo de prueba.
+
+3. **Dónde verlo (archivo y líneas):** `tests/test_humo.py` (líneas 1–131), `tools/humo.py`
+   (líneas 1–188), `pytest.ini` (configuración de las pruebas).
+
+4. **Cómo comprobar que funciona:** `python -m pytest` → 41 pruebas en verde.
+   `python tools/humo.py --descarga` → todo correcto, incluida una descarga real.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T25 — Registro con fecha, niveles y rotación
+
+1. **Nombre:** Registro con fecha, niveles y rotación
+
+2. **¿Qué hace y por qué?:** Hasta ahora todo salía con `print()` y, arrancando con `pythonw`, se
+   escribía en un archivo que se reescribía en cada arranque. Un problema a las 23:00 no se puede
+   investigar así. Ahora hay un registro único (`data/servidor.log`) con **fecha y nivel en cada
+   línea**, que **rota** a 1 MB y guarda tres copias, y donde también caen las peticiones de
+   uvicorn: un solo sitio donde mirar. Con `pythonw` la salida estándar se manda a la nada y se
+   instala un `excepthook` para que ningún error se pierda sin rastro.
+
+3. **Dónde verlo (archivo y líneas):** `app/logs.py` (líneas 28–69), `app/main.py` (líneas 44–60 y
+   186), `run.py` (líneas 70–99 y 118–126).
+
+4. **Cómo comprobar que funciona:** abrir `data/servidor.log`: cada línea lleva fecha, nivel, origen
+   y mensaje. Hacer una descarga y ver la línea de inicio y la de fin con su tamaño.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T26 — Limpieza de restos y noindex
+
+1. **Nombre:** Limpieza de restos y noindex
+
+2. **¿Qué hace y por qué?:** Dos huecos pequeños. **Restos**: cuando una descarga se corta, yt-dlp
+   deja archivos `.part` y `.ytdl` que no se borraban nunca; ahora se limpian al arrancar, que es el
+   único momento en el que se sabe seguro que no hay ninguna descarga en curso, así que el disco no
+   se llena poco a poco de trozos inservibles. **Noindex**: la app es privada, y si la dirección se
+   filtra no conviene que acabe en un buscador; se añade `X-Robots-Tag: noindex, nofollow`.
+
+3. **Dónde verlo (archivo y líneas):** `app/downloader.py` (líneas 238–258), `app/main.py`
+   (líneas 46–50 y 150).
+
+4. **Cómo comprobar que funciona:** dejar un `loquesea.part` en la carpeta de Descargas, reiniciar y
+   ver que ya no está (el registro lo apunta). Con F12, la respuesta de `/` lleva `x-robots-tag`.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T27 — Comprobaciones automáticas (CI)
+
+1. **Nombre:** Comprobaciones automáticas (CI)
+
+2. **¿Qué hace y por qué?:** Hasta ahora, un cambio que rompía algo se descubría al abrir la
+   aplicación. Con `.github/workflows/ci.yml` se ejecutan en cada push y en cada PR las mismas
+   comprobaciones que se hacen en el PC: formato, lint y pruebas. Si algo está roto, GitHub lo dice
+   antes de fusionar. Se añadió `pytest.ini` con `pythonpath = .` porque, sin él, `pytest` en el CI
+   no encontraba el paquete `app` (en local no se notaba porque se ejecutaba con `python -m`).
+
+3. **Dónde verlo (archivo y líneas):** `.github/workflows/ci.yml` (líneas 1–40), `pytest.ini`
+   (líneas 1–5).
+
+4. **Cómo comprobar que funciona:** subir la rama y mirar la pestaña **Actions** del repositorio: el
+   trabajo "Formato, lint y pruebas" aparece en verde. En local, `python -m ruff format --check .` y
+   `python -m pytest` reproducen lo mismo.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T28 — Versionado por huella y service worker mínimo
+
+1. **Nombre:** Versionado por huella y service worker mínimo
+
+2. **¿Qué hace y por qué?:** El `?v=26` se escribía a mano en tres archivos y se olvidó más de una
+   vez; cada olvido costó una hora depurando una caché que no era el problema. Ahora el servidor
+   calcula una **huella de todos los `.js`, `.css` y `.html` de `web/`** y la inyecta en el HTML: si
+   un archivo cambia, cambia la dirección sola. Además el service worker se adelgaza a lo mínimo:
+   **solo guarda la página de aviso** y no intercepta nada más. Cachear archivos fue el origen de
+   dos fallos reales (versiones viejas y las miniaturas bloqueadas por la CSP), y la app necesita el
+   servidor para todo, así que no aportaba nada.
+
+3. **Dónde verlo (archivo y líneas):** `app/main.py` (líneas 389–425: huella y páginas),
+   `web/sw.js` (líneas 1–62), `web/index.html` y `web/ajustes.html` (marcas `{{V}}`).
+
+4. **Cómo comprobar que funciona:** abrir la app y mirar el código fuente: `app.js?v=` con ocho
+   caracteres que cambian solos al tocar cualquier archivo de `web/`. Recargar y no hay nada viejo.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
+
+## T29 — Interfaz en módulos
+
+1. **Nombre:** Interfaz en módulos
+
+2. **¿Qué hace y por qué?:** `app.js` tenía 637 líneas. Se separan las dos partes que estaban
+   limpias y sin dependencias del resto: los **avisos** (el texto al pie del campo y la tarjeta
+   flotante), que se usan desde media aplicación y se administran solos. El flujo de descarga se
+   queda junto a propósito: comparte estado (`enlace`, `peticion`, `listo`) y partirlo habría creado
+   una maraña de dependencias cruzadas a cambio de nada.
+
+3. **Dónde verlo (archivo y líneas):** `web/js/avisos.js` (líneas 1–72), `web/app.js` (líneas 1–78:
+   importación y estado; el archivo baja a 569 líneas).
+
+4. **Cómo comprobar que funciona:** la pantalla se ve igual que antes; al terminar una descarga sale
+   la tarjeta flotante y los mensajes del pie desaparecen solos a los seis segundos.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.

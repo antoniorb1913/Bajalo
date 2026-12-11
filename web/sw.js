@@ -1,29 +1,27 @@
 // Service worker de Bájalo.
 //
-// Su papel no es que la app funcione sin internet (sin el servidor no hay nada
-// que descargar), sino que Chrome la considere instalable y arranque al instante.
-// Por eso la estrategia es "red primero, caché si falla": nunca sirve código
-// viejo, que es la forma más rápida de volverse loco depurando.
+// Hace dos cosas y ninguna más:
+//   1. Que Chrome considere la app instalable.
+//   2. Que con el ordenador apagado salga un aviso claro en vez del error del
+//      navegador.
+//
+// A propósito NO guarda nada más. La app necesita el servidor para todo, y
+// cachear archivos solo sirvió para dos problemas reales: ver versiones viejas
+// (botones que no hacían nada hasta recargar) y que el service worker
+// interceptara las imágenes externas, bloqueándolas con la CSP de la página.
+// Sin caché de archivos no hay nada que pueda quedar desfasado.
 
-const CACHE = "bajalo-v2";
-const SHELL = [
-  "/",
-  "/app.js",
-  "/styles.css",
-  "/manifest.webmanifest",
-  "/icons/icon-192.png",
-];
+const CACHE = "bajalo-v14";
+const AVISO = "/sin-conexion.html";
+const LIMITE = 5000;
 
 self.addEventListener("install", (evento) => {
-  // addAll es todo o nada: si UNA descarga falla, el service worker no se
-  // instala y Chrome deja de considerar la app instalable. Con allSettled, una
-  // caída puntual no tumba la instalación.
   evento.waitUntil(
-    caches.open(CACHE).then((cache) =>
-      Promise.allSettled(SHELL.map((url) => cache.add(url))).then(() =>
-        self.skipWaiting(),
-      ),
-    ),
+    caches
+      .open(CACHE)
+      .then((cache) => cache.add(AVISO))
+      .catch(() => undefined)
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -32,27 +30,33 @@ self.addEventListener("activate", (evento) => {
     caches
       .keys()
       .then((claves) =>
-        Promise.all(claves.filter((clave) => clave !== CACHE).map((clave) => caches.delete(clave))),
+        Promise.all(
+          claves.filter((clave) => clave !== CACHE).map((clave) => caches.delete(clave)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener("fetch", (evento) => {
-  const url = new URL(evento.request.url);
-
-  // La API nunca se toca: son datos vivos y el servidor siempre está detrás.
-  if (evento.request.method !== "GET" || url.pathname.startsWith("/api/")) {
+  // Solo se atienden las páginas. Todo lo demás (archivos, API, imágenes de
+  // fuera) va directo a la red, sin pasar por aquí.
+  if (evento.request.mode !== "navigate") {
     return;
   }
 
   evento.respondWith(
-    fetch(evento.request)
-      .then((respuesta) => {
-        const copia = respuesta.clone();
-        caches.open(CACHE).then((cache) => cache.put(evento.request, copia));
-        return respuesta;
-      })
-      .catch(() => caches.match(evento.request)),
+    Promise.race([
+      fetch(evento.request),
+      new Promise((_, rechazar) =>
+        setTimeout(() => rechazar(new Error("demasiado lento")), LIMITE),
+      ),
+    ])
+      .then((respuesta) =>
+        // Con el PC apagado el túnel a veces contesta con un error suyo; si se
+        // dejara pasar, saldría una página en inglés en vez de nuestro aviso.
+        respuesta && respuesta.status >= 500 ? caches.match(AVISO) : respuesta,
+      )
+      .catch(() => caches.match(AVISO)),
   );
 });

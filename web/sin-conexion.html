@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f5bea">
+  <title>Bájalo — sin conexión</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 22px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 19px;
+      line-height: 1.5;
+      background: radial-gradient(circle at 50% 0%, #ffffff 0%, #eef2fa 55%);
+      color: #0f172a;
+    }
+    main {
+      width: min(460px, 100%);
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 32px 26px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.10);
+      text-align: center;
+    }
+    .icono {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: #eef2ff;
+      color: #2f5bea;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      font-weight: 700;
+    }
+    h1 { margin: 0 0 14px; font-size: 1.45rem; }
+    p { margin: 0 0 14px; color: #5b6577; }
+    .pista { font-size: 0.92rem; }
+    .boton {
+      display: block;
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #2f5bea;
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0b1220; color: #e9eefb; }
+      main { background: #16203a; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5); }
+      .icono { background: #223052; color: #d6e0ff; }
+      p { color: #a3b0c9; }
+      .boton { background: #7b98ff; color: #0b1220; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icono">↓</div>
+    <h1>Bájalo no está disponible</h1>
+    <p>No se puede conectar con el ordenador donde se preparan los vídeos.</p>
+    <p class="pista">
+      Comprueba que el ordenador está encendido y que Bájalo está abierto. Si acabas
+      de encenderlo, dale unos segundos.
+    </p>
+    <a class="boton" href="/">Reintentar</a>
+  </main>
+</body>
+</html>
