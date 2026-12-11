@@ -2,7 +2,7 @@
 // Todo se construye con nodos del DOM, nunca con innerHTML: los títulos de los
 // vídeos son texto de terceros y no deben poder inyectar HTML.
 
-import { avisar, nota } from "./js/avisos.js";
+import { avisar, nota, ocultarPista } from "./js/avisos.js";
 
 const entrada = document.getElementById("url");
 const form = document.getElementById("form");
@@ -112,6 +112,7 @@ function pintar(datos) {
   acciones.hidden = false;
   cajaProgreso.hidden = true;
   nota("");
+  ocultarPista();
 
   // Se vacía el campo en cuanto hay algo que descargar: para pegar otro enlace
   // no hay que borrar el anterior. El enlace ya está guardado aparte, así que

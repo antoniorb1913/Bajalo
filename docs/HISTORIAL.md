@@ -771,3 +771,27 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 5. **Fecha de creación:** 2026-12-11
 
 > **PR:** pendiente.
+
+
+## T30 — La marca en la cabecera y menos ruido
+
+1. **Nombre:** La marca en la cabecera y menos ruido
+
+2. **¿Qué hace y por qué?:** La pantalla estaba pensada para quien la mantiene, no para quien la usa.
+   Tres cambios: la cabecera enseña **el logo real** (antes era la flecha genérica del principio, con
+   lo que la app y su icono parecían cosas distintas); se quita el **subtítulo**, que repetía casi
+   palabra por palabra lo que ya dice la pista de abajo; y la pista sube a **18 px** (estaba en 17,5,
+   por debajo del mínimo que fija el propio `AGENTS.md`) y **se oculta cuando hay un vídeo cargado**,
+   porque ahí ya no aporta.
+
+3. **Dónde verlo (archivo y líneas):** `web/index.html` (líneas 16–21: cabecera), `web/styles.css`
+   (líneas 218–232: marca y pista), `web/js/avisos.js` (líneas 47–50: `ocultarPista`),
+   `web/app.js` (línea 6: importación; 195: se oculta la pista al pintar).
+
+4. **Cómo comprobar que funciona:** al abrir, la cabecera lleva el mismo dibujo que el icono de la app
+   y no hay subtítulo. Al pegar un enlace y salir la miniatura, la frase "Pega un enlace…"
+   desaparece; al pulsar "Borrar el enlace", vuelve.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** pendiente.
