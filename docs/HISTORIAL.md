@@ -431,7 +431,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T11 — Seguridad y límites
 
@@ -458,7 +458,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T12 — README, documentación y pulido
 
@@ -481,7 +481,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-09
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 
 ## T17 — Historial separado por dispositivo
@@ -503,7 +503,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T18 — Compartir desde otra app (Android)
 
@@ -526,7 +526,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T19 — Botón "Pegar enlace copiado"
 
@@ -546,7 +546,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T20 — Arreglos: caché, acceso y miniaturas
 
@@ -571,7 +571,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T21 — Modo oscuro y retoques de interfaz
 
@@ -597,7 +597,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T22 — Aviso de "PC apagado"
 
@@ -617,7 +617,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T23 — Logo propio de la app
 
@@ -642,7 +642,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 
 ## T24 — Pruebas de humo y comprobación de punta a punta
@@ -666,7 +666,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T25 — Registro con fecha, niveles y rotación
 
@@ -687,7 +687,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T26 — Limpieza de restos y noindex
 
@@ -707,7 +707,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T27 — Comprobaciones automáticas (CI)
 
@@ -728,7 +728,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T28 — Versionado por huella y service worker mínimo
 
@@ -750,7 +750,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 ## T29 — Interfaz en módulos
 
@@ -770,7 +770,7 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 
 5. **Fecha de creación:** 2026-12-11
 
-> **PR:** pendiente.
+> **PR:** #12 — mergeada en `main` el 2026-12-11 (junto con T24–T29).
 
 
 ## T30 — La marca en la cabecera y menos ruido
@@ -791,6 +791,35 @@ Registro detallado de cada tarea confirmada por el usuario, en orden cronológic
 4. **Cómo comprobar que funciona:** al abrir, la cabecera lleva el mismo dibujo que el icono de la app
    y no hay subtítulo. Al pegar un enlace y salir la miniatura, la frase "Pega un enlace…"
    desaparece; al pulsar "Borrar el enlace", vuelve.
+
+5. **Fecha de creación:** 2026-12-11
+
+> **PR:** #13 — mergeada en `main` el 2026-12-11.
+
+
+## T31 — Rotar la clave, HSTS, aviso del motor y copia de seguridad
+
+1. **Nombre:** Rotar la clave, HSTS, aviso del motor y copia de seguridad
+
+2. **¿Qué hace y por qué?:** Los cuatro huecos que quedaban para que la app no tenga que llamarte.
+   **Rotar la clave**: si el enlace se comparte de más, hoy había que editar `token.txt` a mano y
+   regenerar `enlace.txt` a mano; ahora `python run.py --nueva-clave` lo hace todo y deja el enlace
+   nuevo escrito. **HSTS**: cuando la petición llega por https se manda
+   `Strict-Transport-Security`, para que el navegador no vuelva a intentar http; en local no se
+   manda, porque dejaría el `http://127.0.0.1` inaccesible durante medio año. **Aviso del motor**:
+   se cuentan los fallos seguidos y, a partir del tercero, el propio mensaje de error dice que se
+   pulse "Actualizar"; antes el usuario veía errores sueltos sin saber qué hacer. **Copia**: 
+   `tools/copia.py` comprime `data/` (clave, cookies e historial) en `copias/` con la fecha, y
+   conserva las diez últimas.
+
+3. **Dónde verlo (archivo y líneas):** `run.py` (líneas 101–127 y 129–132), `app/main.py`
+   (líneas 155–160: HSTS; 348: fallos en `/api/motor`), `app/jobs.py` (líneas 75–90 y 237),
+   `app/config.py` (línea 19), `tools/copia.py` (líneas 1–74).
+
+4. **Cómo comprobar que funciona:** `python run.py --nueva-clave` imprime el enlace nuevo y lo deja
+   en `data/enlace.txt` (hay una prueba que lo verifica). Con F12 por el túnel aparece
+   `strict-transport-security`; en local no. Con tres descargas fallidas seguidas, el error añade la
+   frase del botón "Actualizar". `python tools/copia.py` crea un zip en `copias/`.
 
 5. **Fecha de creación:** 2026-12-11
 

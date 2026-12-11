@@ -67,6 +67,9 @@ la app le pregunta a Windows dónde está (registro, `User Shell Folders`).
 | Instagram pide iniciar sesión | Exporta las cookies del navegador y súbelas en **Ajustes**. Ver [`docs/cookies.md`](docs/cookies.md) |
 | Quieres vaciar la lista de últimas descargas | Botón **"Limpiar"**. No borra los archivos |
 | Algo falla y no sabes qué | Mira `data\servidor.log`: cada línea lleva fecha, nivel y qué pasó |
+| Si tres descargas seguidas fallan | La app te lo dice en el propio mensaje: pulsa **"Actualizar"** |
+| Quieres una copia de seguridad | `python tools\copia.py`: guarda `data\` comprimido en `copias\` |
+| El enlace de acceso se ha compartido de más | `python run.py --nueva-clave`: clave nueva y enlace nuevo; los demás dejan de entrar |
 
 ---
 
